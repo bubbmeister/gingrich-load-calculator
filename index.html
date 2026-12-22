@@ -351,10 +351,7 @@ function potCheck(list, pot) {
       if (unused) warns.push(secName(id) + ' is marked ' + (id === 'nt' && !pot.noseDeck ? 'not used (nose deck off)' : 'Do not use') + ' but has ' + head + ' head in it.');
       if (unknown) warns.push(secName(id) + ': enter the weight and # of head on its livestock entry to check the limit.');
     });
-    // 3.9 #130 (Jared, Dec 4 2026 12:37 AM): with the nose deck used, the nose needs at least 6 head on top and 7 on the bottom
-    var A = LOAD_RULES.auto || DEFAULT_LOAD_RULES.auto;
-    if (pot.noseDeck && (sec.nt.head || sec.nb.head) && ((A.noseMinTop && sec.nt.head < A.noseMinTop) || (A.noseMinBottom && sec.nb.head < A.noseMinBottom)))
-      warns.push('With the nose deck used, the nose needs at least ' + (A.noseMinTop || 0) + ' head on top and ' + (A.noseMinBottom || 0) + ' on the bottom (' + ((A.noseMinTop || 0) + (A.noseMinBottom || 0)) + ' in all).');
+
     lotWarns(list, pot, warns);
     return { limits: L, sec: sec, warns: warns };
   }
