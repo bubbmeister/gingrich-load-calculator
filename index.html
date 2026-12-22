@@ -1105,13 +1105,9 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   }
   // No hard caps: if the normal fill left head off the chart, spread 100% of every lot's head across the open
   // compartments in proportion to each one's capacity (cattle: floor feet; pigs: the pen's max). Largest-remainder rounding.
-  function spreadAll(list) {
+    function spreadAll(list) {
     var pot = S.pot, lots = list.filter(function (s) { return s.head > 0; });
     if (!pot || !pot.sec || !lots.length) return;
-    var entered = 0, placed = 0, ids = {};
-    lots.forEach(function (s) { entered += s.head; ids[s.id] = 1; });
-    Object.keys(pot.sec).forEach(function (id) { (pot.sec[id] || []).forEach(function (q) { if (q && ids[q.lsId]) placed += Number(q.head) || 0; }); });
-    if (placed >= entered) return; // everything fit: keep the normal fill untouched
     var pg = pigs(), off = pot.off || {}, maxes = (LIVE_RULES.pigs && LIVE_RULES.pigs.max) || [];
     var open = secIds().filter(function (id) {
       if (pg) return true;
@@ -1120,14 +1116,37 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       return !(off[id] || S.userOff[id] || (base && (off[base] || S.userOff[base])));
     }).map(function (id) { return { id: id, cap: pg ? (maxes[PIG_IDS.indexOf(id)] || 0) : feetOf(id) }; }).filter(function (o) { return o.cap > 0; });
     if (!open.length) { S.unplaced = 0; return; }
-    var capSum = open.reduce(function (t, o) { return t + o.cap; }, 0), sec = {};
+    function canMix(a, b) {
+      return a === b || S.mixPairs.some(function (pr) { return (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a); });
+    }
+    function addTo(id, lsId, n) {
+      if (!(n > 0)) return;
+      var arr = (pot.sec[id] = pot.sec[id] || []);
+      var hit = arr.find(function (q) { return q && q.lsId === lsId; });
+      if (hit) hit.head = (Number(hit.head) || 0) + n;
+      else arr.push({ lsId: lsId, head: n });
+    }
     lots.forEach(function (s) {
-      var share = open.map(function (o, k) { var exact = s.head * o.cap / capSum; return { k: k, n: Math.floor(exact), r: exact - Math.floor(exact) }; });
-      var left = s.head - share.reduce(function (t, x) { return t + x.n; }, 0);
+      var placed = 0;
+      Object.keys(pot.sec).forEach(function (id) {
+        (pot.sec[id] || []).forEach(function (q) { if (q && q.lsId === s.id) placed += Number(q.head) || 0; });
+      });
+      var rem = s.head - placed;
+      if (rem <= 0) return;
+      var targets = open.filter(function (o) { return (pot.sec[o.id] || []).some(function (q) { return q && q.lsId === s.id && Number(q.head) > 0; }); });
+      if (!targets.length) targets = open.filter(function (o) { return !(pot.sec[o.id] || []).some(function (q) { return q && Number(q.head) > 0; }); }).slice(0, 1);
+      if (!targets.length) targets = open.filter(function (o) { return (pot.sec[o.id] || []).every(function (q) { return !q || !(Number(q.head) > 0) || canMix(s.id, q.lsId); }); });
+      if (!targets.length) targets = open.slice().sort(function (a, b) {
+        var ha = (pot.sec[a.id] || []).reduce(function (t, q) { return t + (Number(q && q.head) || 0); }, 0);
+        var hb = (pot.sec[b.id] || []).reduce(function (t, q) { return t + (Number(q && q.head) || 0); }, 0);
+        return ha - hb;
+      }).slice(0, 1);
+      var capSum = targets.reduce(function (t, o) { return t + o.cap; }, 0);
+      var share = targets.map(function (o, k) { var exact = rem * o.cap / capSum; return { k: k, n: Math.floor(exact), r: exact - Math.floor(exact) }; });
+      var left = rem - share.reduce(function (t, x) { return t + x.n; }, 0);
       share.slice().sort(function (x, y) { return y.r - x.r || x.k - y.k; }).forEach(function (x) { if (left > 0) { x.n++; left--; } });
-      share.forEach(function (x) { if (x.n > 0) { var id = open[x.k].id; (sec[id] = sec[id] || []).push({ lsId: s.id, head: x.n }); } });
+      share.forEach(function (x) { addTo(targets[x.k].id, s.id, x.n); });
     });
-    pot.sec = sec;
     S.unplaced = 0;
   }
   function ensurePot() { if (S.auto || !S.pot) { fill(); } else { S.pot = P.cleanPot(S.pot, lotList()); } }
