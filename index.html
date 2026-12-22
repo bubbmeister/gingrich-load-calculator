@@ -33,6 +33,14 @@ body{padding:6px 2px}
 #gllc .gllc-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #gllc .gllc-btn{font:inherit;font-size:.9rem;font-weight:700;min-height:38px;padding:6px 14px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);cursor:pointer}
 #gllc .gllc-btn:hover{background:#eef3ef}
+#gllc .gllc-btns .gllc-btn[data-print]{background:var(--g);border-color:var(--g);color:#fff}
+#gllc .gllc-btns .gllc-btn[data-print]:hover,#gllc .gllc-btns .gllc-btn[data-print]:focus-visible{background:#162d1f;border-color:#162d1f;color:#fff}
+/* faded logo watermark over the interactive trailer diagram only (never in the print sheet) */
+#gllc .gllc-wmwrap{position:relative}
+#gllc .gllc-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:3}
+#gllc .gllc-wm img{display:block;width:62%;max-width:62%;max-height:92%;height:auto;object-fit:contain;opacity:.13;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#gllc .gllc-print .gllc-wm,#gllc .gllc-preview .gllc-wm,#gllc .gllc-sheet .gllc-wm{display:none!important}
+@media print{#gllc .gllc-wm{display:none!important}}
 #gllc .gllc-small{min-height:30px;padding:2px 10px;font-size:.8rem}
 #gllc .gllc-link{font:inherit;font-size:.85rem;background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;padding:4px 6px}
 #gllc .gllc-basis{margin:0 0 6px;color:var(--sub);font-size:.88rem}
@@ -1177,7 +1185,31 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     });
     S.unplaced = 0;
   }
-  function ensurePot() { if (S.auto || !S.pot) { fill(); } else { S.pot = P.cleanPot(S.pot, lotList()); } }
+  // Jared: no autofill on multi-lot loads (more than one lot on the chart) — the user places each lot by hand.
+  function isMulti() { return lotList().length > 1; }
+  function autoAgain() { if (!isMulti()) { S.auto = true; S.manual = false; } } // multi-lot: keep the hand placement
+  function ensurePot() {
+    var list = lotList();
+    if (list.length > 1) {
+      if (!S.wasMulti && !S.manual) S.pot = null; // just became multi-lot from an auto-filled chart: start empty
+      S.wasMulti = true; S.unplaced = 0;
+      var b = basePot();
+      S.pot = P.cleanPot(Object.assign({}, S.pot || b, { noseDeck: b.noseDeck, useGates: b.useGates, mixPairs: b.mixPairs, off: b.off, species: b.species, sec: (S.pot && S.pot.sec) || {} }), list);
+      if (!S.pot.sec) S.pot.sec = {};
+      return;
+    }
+    if (S.wasMulti) { S.wasMulti = false; S.auto = true; S.manual = false; } // back to one lot: autofill resumes
+    if (S.auto || !S.pot) { fill(); } else { S.pot = P.cleanPot(S.pot, list); }
+  }
+  function renumberPot(r) { // a lot was removed at index r: drop its parts and shift later lots' ids down (calcN = lot N)
+    if (!S.pot || !S.pot.sec) return;
+    var gone = 'calc' + (r + 1);
+    Object.keys(S.pot.sec).forEach(function (id) {
+      S.pot.sec[id] = (S.pot.sec[id] || []).filter(function (q) { return q && q.lsId !== gone; }).map(function (q) {
+        var n = /^calc(\d+)$/.exec(q.lsId); return n && +n[1] > r + 1 ? { lsId: 'calc' + (+n[1] - 1), head: q.head } : q;
+      });
+    });
+  }
 
   // ---------- render ----------
   function lotHtml() {
@@ -1298,11 +1330,12 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     ensurePot();
     var list = lotList(), box = root.querySelector('#gllc-map'); if (!box) return;
     var d = diagramHtml(list, true);
-    var msgs = [];
+    var msgs = [], wmSrc = root.getAttribute('data-logo') || '';
+    var wm = wmSrc ? '<div class="gllc-wm" aria-hidden="true"><img src="' + wmSrc + '" alt="" draggable="false"></div>' : '';
     if (d.over.length) msgs.push('Over 100% of the floor space: ' + d.over.join(', ') + '.');
     d.warns.forEach(function (w) { msgs.push(w); });
     box.innerHTML = '<h2 class="gllc-h">' + (pigs() ? 'Pig chart' : 'Load chart') + '</h2><p class="gllc-basis">' + esc(d.basis) + '</p>' +
-      (msgs.length ? '<p class="gllc-warn">' + msgs.map(esc).join(' ') + '</p>' : '') + d.body +
+      (msgs.length ? '<p class="gllc-warn">' + msgs.map(esc).join(' ') + '</p>' : '') + '<div class="gllc-wmwrap">' + d.body + wm + '</div>' +
       '<p class="gllc-note">Estimate only — use your head.</p>';
     var rb = root.querySelector('[data-reset-split]'); if (!!rb !== !!S.manual) { draw(); }
   }
@@ -1330,10 +1363,10 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     });
     return out;
   }
-  function applyCell(id) { var ps = readCell(id); if (ps.length) S.pot.sec[id] = ps; else delete S.pot.sec[id]; setManual(); }
+  function applyCell(id) { if (!S.pot) S.pot = basePot(); if (!S.pot.sec) S.pot.sec = {}; var ps = readCell(id); if (ps.length) S.pot.sec[id] = ps; else delete S.pot.sec[id]; setManual(); }
   root.addEventListener('input', function (e) {
     var t = e.target, lot = t.closest('[data-lot]');
-    if (lot && t.getAttribute('data-k') && t.getAttribute('data-k') !== 'type') { lotEdit(lot, t); S.auto = true; S.manual = false; drawMap(); return; }
+    if (lot && t.getAttribute('data-k') && t.getAttribute('data-k') !== 'type') { lotEdit(lot, t); autoAgain(); drawMap(); return; }
     if (t.hasAttribute('data-sec-head')) { applyCell(t.getAttribute('data-sec-head')); manualNote(); }
   });
   root.addEventListener('change', function (e) {
@@ -1344,27 +1377,28 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       else if (o === 'long') S.type = 'long';
       else if (o === 'nose') { S.noseWant = t.checked; S.keepNose = t.checked; if (t.checked) delete S.userOff.nt; }
       else if (o === 'gates') S.useGates = t.checked;
-      S.auto = true; S.manual = false; S.pot = null; draw(); return;
+      if (!isMulti()) { S.auto = true; S.manual = false; S.pot = null; } draw(); return; // multi-lot: ensurePot re-applies the options to the hand placement
     }
-    if (lot && t.getAttribute('data-k') === 'type') { var was = pigs(); S.lots[+lot.getAttribute('data-lot')].type = t.value === 'Pigs' ? 'Pigs' : 'Cattle'; if (was !== pigs()) S.pot = null; S.auto = true; S.manual = false; draw(); return; }
+    if (lot && t.getAttribute('data-k') === 'type') { var was = pigs(); S.lots[+lot.getAttribute('data-lot')].type = t.value === 'Pigs' ? 'Pigs' : 'Cattle'; if (was !== pigs()) S.pot = null; autoAgain(); draw(); return; }
     if (lot && t.getAttribute('data-k')) {
       lotEdit(lot, t);
       var L = S.lots[+lot.getAttribute('data-lot')];
       var usedGoal = L && !pigs() && t.getAttribute('data-k') !== 'head' && !(Number(L.head) > 0) && applyGoalHead();
-      S.auto = true; S.manual = false; if (usedGoal) draw(); else { drawMap(); var rb = root.querySelector('[data-reset-split]'); if (rb) draw(); }
+      autoAgain(); if (usedGoal) draw(); else { drawMap(); var rb = root.querySelector('[data-reset-split]'); if (rb) draw(); }
       return;
     }
     if (t.hasAttribute('data-mix-a')) {
       var a = t.getAttribute('data-mix-a'), b = t.getAttribute('data-mix-b');
       S.mixPairs = S.mixPairs.filter(function (pr) { return !(pr[0] === a && pr[1] === b); });
       if (t.checked) S.mixPairs.push([a, b]);
-      S.auto = true; S.manual = false; drawMap(); return;
+      autoAgain(); drawMap(); return;
     }
-    if (t.hasAttribute('data-sec-off')) { var id = t.getAttribute('data-sec-off'); if (t.checked) S.userOff[id] = true; else delete S.userOff[id]; if (S.pot) S.pot.off = Object.assign({}, S.userOff); S.auto = true; S.manual = false; drawMap(); return; }
+    if (t.hasAttribute('data-sec-off')) { var id = t.getAttribute('data-sec-off'); if (t.checked) S.userOff[id] = true; else delete S.userOff[id]; if (S.pot) S.pot.off = Object.assign({}, S.userOff); autoAgain(); drawMap(); return; }
     if (t.hasAttribute('data-sec-head')) { applyCell(t.getAttribute('data-sec-head')); drawMapKeep(t); return; }
     if (t.hasAttribute('data-sec-lot')) { applyCell(t.getAttribute('data-sec-lot')); drawMap(); return; }
     if (t.hasAttribute('data-sec-new')) {
       var sid = t.getAttribute('data-sec-new'); if (!t.value) return;
+      if (!S.pot) S.pot = basePot(); if (!S.pot.sec) S.pot.sec = {};
       S.pot.sec[sid] = (S.pot.sec[sid] || []).concat([{ lsId: t.value, head: null }]); setManual(); drawMap(); return;
     }
   });
@@ -1387,10 +1421,10 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-add-lot')) { S.lots.push(newLot(pigs() ? 'Pigs' : 'Cattle')); S.auto = true; S.manual = false; draw(); return; }
-    if (b.hasAttribute('data-rm')) { S.lots.splice(+b.getAttribute('data-rm'), 1); S.mixPairs = []; S.auto = true; S.manual = false; draw(); return; }
+    if (b.hasAttribute('data-add-lot')) { S.lots.push(newLot(pigs() ? 'Pigs' : 'Cattle')); autoAgain(); draw(); return; }
+    if (b.hasAttribute('data-rm')) { var ri = +b.getAttribute('data-rm'); renumberPot(ri); S.lots.splice(ri, 1); S.mixPairs = []; if (S.pot) S.pot.mixPairs = []; autoAgain(); draw(); return; }
     if (b.hasAttribute('data-clear')) { reset(); draw(); return; }
-    if (b.hasAttribute('data-reset-split')) { S.auto = true; S.manual = false; draw(); return; }
+    if (b.hasAttribute('data-reset-split')) { if (isMulti()) S.pot = basePot(); S.auto = true; S.manual = false; draw(); return; } // multi-lot: empty chart, no autofill
     if (b.hasAttribute('data-print')) { if (isMobile()) drawPreview(); else printIt(); return; }
     if (b.hasAttribute('data-pv-back')) { closePreview(); draw(); afterSwitch(); return; }
     if (b.hasAttribute('data-pv-share')) { sharePv(); return; }
