@@ -68,13 +68,23 @@ body{padding:6px 2px}
 #gllc .gllc-empty{text-align:center;font-size:.75rem;color:var(--sub)}
 #gllc .gllc-wheels{position:absolute;right:3%;top:100%;margin-top:max(-8px,-2cqw);display:flex;gap:max(2px,.5cqw)}
 #gllc .gllc-wheels i{box-sizing:border-box;width:max(26px,7.4cqw);height:max(26px,7.4cqw);border-radius:50%;background:#c9cfd4;border:max(6px,1.8cqw) solid #2b2f33}
-/* pig drop-belly chart */
-#gllc .gllc-pig{position:relative;margin:4px 0 0;container-type:inline-size;padding:5px;background:#e9edf0;border:3px solid #5d666c;border-radius:12px 8px 8px 12px;padding-bottom:max(32px,8cqw)}
-#gllc .gllc-pig-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-#gllc .gllc-pig-h{text-align:center;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--sub)}
-#gllc .gllc-cell.r2{grid-row:2}#gllc .gllc-cell.r3{grid-row:3}#gllc .gllc-cell.r4{grid-row:4}
-#gllc .gllc-cell.c1{grid-column:1}#gllc .gllc-cell.c2{grid-column:2}#gllc .gllc-cell.c3{grid-column:3}#gllc .gllc-cell.c4{grid-column:4}
-#gllc .gllc-pig .gllc-wheels{right:4%;bottom:4px;top:auto;margin:0}
+/* cattle: stepped dropped belly (matches the Hub Load chart) */
+#gllc .gllc-pot{--pot-drop:clamp(20px,4cqw,28px)}
+#gllc .gllc-body>.gllc-sec.mid{margin-bottom:calc(-1 * var(--pot-drop));border-radius:0 0 16px 16px}
+#gllc .gllc-body{padding-bottom:calc(max(26px,7cqw) + 6px)}
+/* pig drop-belly chart: cattle trailer outline with a drop belly (matches the Hub pig chart) */
+#gllc .gllc-pigdb{position:relative;display:block;margin:4px 0 0;container-type:inline-size;padding-bottom:max(30px,8cqw)}
+#gllc .gllc-pigdb-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto auto auto;gap:5px;padding:0 8px}
+#gllc .gllc-pigdb-body{grid-column:1/5;grid-row:1/4;margin:0 -8px -2px;border:3px solid #5d666c;border-radius:26px 8px 8px 8px;background:#e9edf0}
+#gllc .gllc-pigdb-belly{grid-column:2/4;grid-row:4;margin:-6px -7px 0;border:3px solid #5d666c;border-top:0;border-bottom-width:5px;border-radius:0 0 26px 26px;background:#e9edf0}
+#gllc .gllc-pigdb-h{grid-row:1;position:relative;text-align:center;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);padding-top:6px;white-space:nowrap}
+#gllc .gllc-pigdb .gllc-cell{position:relative}
+#gllc .gllc-pigdb .pg-r2{grid-row:2}#gllc .gllc-pigdb .pg-r3{grid-row:3}#gllc .gllc-pigdb .pg-r4{grid-row:4;margin-bottom:6px}
+#gllc .gllc-pigdb .pg-c1{grid-column:1}#gllc .gllc-pigdb .pg-c2{grid-column:2}#gllc .gllc-pigdb .pg-c3{grid-column:3}#gllc .gllc-pigdb .pg-c4{grid-column:4}
+#gllc .gllc-pigdb .gllc-pigdb-wheels{position:relative;right:auto;top:auto;margin:2px 0 0;grid-column:4;grid-row:4;align-self:start;justify-self:end;display:flex;gap:max(2px,.5cqw)}
+#gllc .gllc-pigdb .gllc-pigdb-wheels i{width:max(26px,7.4cqw);height:max(26px,7.4cqw);border-width:max(6px,1.8cqw)}
+#gllc .gllc-pigdb .gllc-name{white-space:normal;overflow:visible;text-overflow:clip;text-transform:none;font-size:.75rem;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+#gllc .gllc-pigdb .gllc-wt{font-size:.7rem;line-height:1.2}
 @media (max-width:520px){#gllc .gllc-card{padding:10px}#gllc .gllc-opts{gap:2px 12px;padding:4px 8px}#gllc .gllc-cell{padding:3px}#gllc .gllc-off{font-size:.68rem}#gllc .gllc-wt{font-size:.66rem}}
 /* print page */
 #gllc .gllc-print{display:none}
@@ -171,7 +181,7 @@ var POT_SECTIONS = [
 var SEC_IDS = POT_SECTIONS.map(function (x) { return x.id; });
 var PIG_IDS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'];
 function isPigs(pot) { return !!pot && pot.species === 'pigs'; }
-var PIG_NAMES = { p1: 'Nose top', p2: 'Front top', p3: 'Rear top', p4: 'Back top', p5: 'Nose bottom', p6: 'Front middle', p7: 'Rear middle', p8: 'Back bottom', p9: 'Front bottom', p10: 'Rear bottom' };
+var PIG_NAMES = { p1: 'Nose top', p2: 'Front top', p3: 'Rear top', p4: 'Doghouse', p5: 'Nose bottom', p6: 'Front middle', p7: 'Rear middle', p8: 'Back end', p9: 'Front bottom', p10: 'Rear bottom' };
 var GATE_NAMES = { mtf: 'Centre top front', mtr: 'Centre top rear', mbf: 'Centre bottom front', mbr: 'Centre bottom rear', btf: 'Doghouse front', btr: 'Doghouse rear' };
 function secName(id) { if (/^p\d+$/.test(id)) return PIG_NAMES[id] || 'Section ' + id.slice(1); if (GATE_NAMES[id]) return GATE_NAMES[id];
 var x = POT_SECTIONS.filter(function (q) { return q.id === id; })[0]; return x ? x.name : id; }
@@ -358,7 +368,7 @@ function pigFull(R) { return (R || pigRules()).max.reduce(function (t, v) { retu
 function pigCheck(list, pot) {
     var R = pigRules(), full = pigFull(R), sec = {}, warns = [], total = 0;
     PIG_IDS.forEach(function (id, i) { var head = 0; (pot.sec[id] || []).forEach(function (p) { head += Number(p.head) || 0; }); total += head; sec[id] = { head: head, lbs: 0, limit: R.max[i], over: false, unknown: false, off: false, unused: false }; });
-    if (total <= full) PIG_IDS.forEach(function (id) { var c = sec[id]; if (c.head > c.limit) { c.over = true; warns.push(secName(id) + ': ' + c.head + ' head is over its most of ' + c.limit + '.'); } });
+    PIG_IDS.forEach(function (id) { var c = sec[id]; if (c.head > c.limit) { c.over = true; if (total <= full) warns.push(secName(id) + ': ' + c.head + ' head is over its most of ' + c.limit + '.'); } });
     lotWarns(list, pot, warns);
     return { limits: { pigs: true, total: total, full: full }, sec: sec, warns: warns };
   }
@@ -1044,9 +1054,11 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   var LIVE_RULES = {"heavyLb":60000,"light":{"nose":5500,"noseOnly":6000,"centreTop":null,"centreBottom":null,"doghouse":7500,"backEnd":10500},"heavy":{"nose":5500,"noseOnly":6800,"centreTop":null,"centreBottom":null,"doghouse":8500,"backEnd":11800},"auto":{"noseTopMaxAvg":800,"centreMinLb":16500,"noseMinTop":6,"noseMinBottom":6,"savedBias":100},"pigs":{"max":[15,19,21,20,15,19,21,25,19,21],"takeOrder":[6,7,9,10,8,5,1,4,3,2],"noseSkip":true,"noseSections":[1,5]}};
   if (P.setLoadRules) P.setLoadRules(LIVE_RULES);
   function pickSaved() { if (P.setRealLoads) P.setRealLoads(SAVED_LOADS.filter(function (c) { return (c.trailerType === 'long' ? 'long' : 'standard') === S.type; })); }
-  var COLORS = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a'];
+  var COLORS = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a', '#e8741a', '#00838f', '#5d4037', '#37474f'];
+  var MAX_LOTS = 8;
   var CATTLE_ORDER = ['nt', 'nb', 'bt', 'mt', 'mtf', 'mtr', 'mb', 'mbf', 'mbr', 'bb']; // loading order: nose, nose, doghouse, top (front, rear), bottom (front, rear), back end
   var PIG_IDS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'];
+  var PIG_PRINT_ORDER = ['p9', 'p10', 'p5', 'p6', 'p7', 'p1', 'p4', 'p2', 'p3', 'p8']; // Print / PDF loading order: front bottom, rear bottom, nose bottom, front middle, rear middle, nose top, doghouse, front top, rear top, back end
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmt(n) { return Number(n).toLocaleString('en-CA'); }
   function newLot(type) { return { head: '', per: '', total: '', last: 'per', type: type || 'Cattle' }; }
@@ -1091,8 +1103,35 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     pickSaved();
     var list = lotList();
     var a = P.potAutofill(list, basePot(), { keepNose: S.keepNose, mode: 'balanced', trailer: trailerName(), aimPct: S.goal, useGates: !!S.useGates && !pigs(), mixPairs: S.mixPairs.slice(), noLearn: false });
-    if (a && a.pot) { S.pot = a.pot; S.unplaced = a.unplaced || 0; }
+    if (a && a.pot) { S.pot = a.pot; S.unplaced = a.unplaced || 0; spreadAll(list); }
     else { S.pot = basePot(); S.unplaced = 0; }
+  }
+  // No hard caps: if the normal fill left head off the chart, spread 100% of every lot's head across the open
+  // compartments in proportion to each one's capacity (cattle: floor feet; pigs: the pen's max). Largest-remainder rounding.
+  function spreadAll(list) {
+    var pot = S.pot, lots = list.filter(function (s) { return s.head > 0; });
+    if (!pot || !pot.sec || !lots.length) return;
+    var entered = 0, placed = 0, ids = {};
+    lots.forEach(function (s) { entered += s.head; ids[s.id] = 1; });
+    Object.keys(pot.sec).forEach(function (id) { (pot.sec[id] || []).forEach(function (q) { if (q && ids[q.lsId]) placed += Number(q.head) || 0; }); });
+    if (placed >= entered) return; // everything fit: keep the normal fill untouched
+    var pg = pigs(), off = pot.off || {}, maxes = (LIVE_RULES.pigs && LIVE_RULES.pigs.max) || [];
+    var open = secIds().filter(function (id) {
+      if (pg) return true;
+      var base = /^(mt|mb|bt)[fr]$/.test(id) ? id.slice(0, 2) : null;
+      if ((id === 'nt') && (pot.noseDeck === false || !S.noseWant)) return false;
+      return !(off[id] || S.userOff[id] || (base && (off[base] || S.userOff[base])));
+    }).map(function (id) { return { id: id, cap: pg ? (maxes[PIG_IDS.indexOf(id)] || 0) : feetOf(id) }; }).filter(function (o) { return o.cap > 0; });
+    if (!open.length) { S.unplaced = 0; return; }
+    var capSum = open.reduce(function (t, o) { return t + o.cap; }, 0), sec = {};
+    lots.forEach(function (s) {
+      var share = open.map(function (o, k) { var exact = s.head * o.cap / capSum; return { k: k, n: Math.floor(exact), r: exact - Math.floor(exact) }; });
+      var left = s.head - share.reduce(function (t, x) { return t + x.n; }, 0);
+      share.slice().sort(function (x, y) { return y.r - x.r || x.k - y.k; }).forEach(function (x) { if (left > 0) { x.n++; left--; } });
+      share.forEach(function (x) { if (x.n > 0) { var id = open[x.k].id; (sec[id] = sec[id] || []).push({ lsId: s.id, head: x.n }); } });
+    });
+    pot.sec = sec;
+    S.unplaced = 0;
   }
   function ensurePot() { if (S.auto || !S.pot) { fill(); } else { S.pot = P.cleanPot(S.pot, lotList()); } }
 
@@ -1105,9 +1144,9 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
         if (j === i || isPig(S.lots[j])) return '';
         var a = 'calc' + (Math.min(i, j) + 1), b = 'calc' + (Math.max(i, j) + 1);
         var on = S.mixPairs.some(function (pr) { return pr[0] === a && pr[1] === b; });
-        return '<label><input type="checkbox" data-mix-a="' + a + '" data-mix-b="' + b + '"' + (on ? ' checked' : '') + '><i style="background:' + COLORS[j % 4] + '"></i>Lot ' + (j + 1) + '</label>';
+        return '<label><input type="checkbox" data-mix-a="' + a + '" data-mix-b="' + b + '"' + (on ? ' checked' : '') + '><i style="background:' + COLORS[j % COLORS.length] + '"></i>Lot ' + (j + 1) + '</label>';
       }).join('') + '</div>' : '';
-      return '<div class="gllc-lot" data-lot="' + i + '" style="border-left-color:' + COLORS[i % 4] + '">' +
+      return '<div class="gllc-lot" data-lot="' + i + '" style="border-left-color:' + COLORS[i % COLORS.length] + '">' +
         '<div class="gllc-lot-head"><b>Lot ' + (i + 1) + '</b>' + (off ? '<span class="gllc-muted">Lot 1 is ' + (pg ? 'Pigs' : 'cattle') + ', so this lot is left off the chart.</span>' : '') +
         (S.lots.length > 1 ? '<button type="button" class="gllc-btn gllc-ghost gllc-small" data-rm="' + i + '">Remove</button>' : '') + '</div>' +
         '<label class="gllc-field"><span>Type</span><select data-k="type"><option' + (pig ? '' : ' selected') + '>Cattle</option><option' + (pig ? ' selected' : '') + '>Pigs</option></select></label>' +
@@ -1128,7 +1167,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
         '<label><input type="checkbox" data-opt="gates"' + (S.useGates ? ' checked' : '') + '> Use gates</label>') +
       '</div>' +
       '<div class="gllc-lots">' + lotHtml() + '</div>' +
-      '<div class="gllc-btns">' + (S.lots.length < 4 ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
+      '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
         '<button type="button" class="gllc-btn gllc-ghost" data-clear>Start over</button>' +
         '<button type="button" class="gllc-btn gllc-ghost" data-print>Print / PDF</button>' +
         (S.manual ? '<button type="button" class="gllc-link" data-reset-split>Reset split</button>' : '') + '</div>' +
@@ -1194,8 +1233,10 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     var wheels = '<div class="gllc-wheels" aria-hidden="true"><i></i><i></i><i></i></div>';
     var body;
     if (pigs()) {
-      body = '<div class="gllc-pig"><div class="gllc-pig-grid"><div class="gllc-pig-h" style="grid-column:1">Nose</div><div class="gllc-pig-h" style="grid-column:2 / 4">Centre</div><div class="gllc-pig-h" style="grid-column:4">Back</div>' +
-        cell('p1', 'r2 c1') + cell('p2', 'r2 c2') + cell('p3', 'r2 c3') + cell('p4', 'r2 c4') + cell('p5', 'r3 c1') + cell('p6', 'r3 c2') + cell('p7', 'r3 c3') + cell('p8', 'r3 c4') + cell('p9', 'r4 c2') + cell('p10', 'r4 c3') + wheels + '</div></div>';
+      body = '<div class="gllc-pigdb" data-shape="drop-belly"><div class="gllc-pigdb-grid"><div class="gllc-pigdb-body" aria-hidden="true"></div><div class="gllc-pigdb-belly" aria-hidden="true"></div>' +
+        '<div class="gllc-pigdb-h" style="grid-column:1">Nose</div><div class="gllc-pigdb-h" style="grid-column:2 / 4">Centre</div><div class="gllc-pigdb-h" style="grid-column:4">Back</div>' +
+        cell('p1', 'pg-r2 pg-c1') + cell('p2', 'pg-r2 pg-c2') + cell('p3', 'pg-r2 pg-c3') + cell('p4', 'pg-r2 pg-c4') + cell('p5', 'pg-r3 pg-c1') + cell('p6', 'pg-r3 pg-c2') + cell('p7', 'pg-r3 pg-c3') + cell('p8', 'pg-r3 pg-c4') + cell('p9', 'pg-r4 pg-c2') + cell('p10', 'pg-r4 pg-c3') +
+        '<div class="gllc-wheels gllc-pigdb-wheels" aria-hidden="true"><i></i><i></i><i></i></div></div></div>';
     } else {
       var g = S.useGates && splitOn();
       var mid = g ? '<div class="gllc-sec mid"><div class="gllc-grow">' + cells.mtf + cells.mtr + '</div><div class="gllc-grow belly">' + cells.mbf + cells.mbr + '</div></div>' : '<div class="gllc-sec mid">' + cells.mt + cells.mb + '</div>';
@@ -1214,12 +1255,11 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     var list = lotList(), box = root.querySelector('#gllc-map'); if (!box) return;
     var d = diagramHtml(list, true);
     var msgs = [];
-    if (S.unplaced) msgs.push(S.unplaced + ' head do not fit within the limits.' + (pigs() ? '' : ' Check the sections marked in red or turn the nose deck on.'));
     if (d.over.length) msgs.push('Over 100% of the floor space: ' + d.over.join(', ') + '.');
     d.warns.forEach(function (w) { msgs.push(w); });
     box.innerHTML = '<h2 class="gllc-h">' + (pigs() ? 'Pig chart' : 'Load chart') + '</h2><p class="gllc-basis">' + esc(d.basis) + '</p>' +
       (msgs.length ? '<p class="gllc-warn">' + msgs.map(esc).join(' ') + '</p>' : '') + d.body +
-      '<p class="gllc-note">Estimate only — contact Gingrich Livestock to confirm final loading.</p>';
+      '<p class="gllc-note">Estimate only — use your head.</p>';
     var rb = root.querySelector('[data-reset-split]'); if (!!rb !== !!S.manual) { draw(); }
   }
 
@@ -1324,7 +1364,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       var pig = isPig(l); if (pig !== pg || !(Number(l.head) > 0)) return '';
       return '<tr><td>Lot ' + (i + 1) + '</td><td>' + (pig ? 'Pigs' : 'Cattle') + '</td><td class="n">' + fmt(Math.round(Number(l.head))) + '</td>' + (pg ? '' : '<td class="n">' + (Number(l.per) > 0 ? fmt(Math.round(Number(l.per))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(Math.round(Number(l.total))) : '') + '</td>') + '</tr>';
     }).join('');
-    var order = pg ? PIG_IDS : CATTLE_ORDER, total = 0;
+    var order = pg ? PIG_PRINT_ORDER : CATTLE_ORDER, total = 0;
     var rows = order.map(function (id) {
       var parts = ((S.pot.sec || {})[id] || []).filter(function (q) { return q && Number(q.head) > 0; });
       var off = isOff(id);
