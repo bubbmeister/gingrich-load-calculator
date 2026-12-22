@@ -357,8 +357,7 @@ function potCheck(list, pot) {
   }
 function lotWarns(list, pot, warns) {
     (list || []).filter(isLivestock).forEach(function (s, i) {
-      if (s.id && s.head != null && headInPot(pot, s.id) > Number(s.head)) warns.push(lsLabel(s, i) + ': ' + headInPot(pot, s.id) + ' head on the map but the entry has ' + s.head + '.');
-    });
+if (s.id && Number(s.head) > 0 && headInPot(pot, s.id) !== Number(s.head)) warns.push(lsLabel(s, i) + ': ' + headInPot(pot, s.id) + ' head on the map but the entry has ' + s.head + '.');    });
   }
 function pigRules() { return LOAD_RULES.pigs || DEFAULT_LOAD_RULES.pigs; }
 function pigFull(R) { return (R || pigRules()).max.reduce(function (t, v) { return t + v; }, 0); }
