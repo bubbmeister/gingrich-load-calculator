@@ -102,6 +102,30 @@ body{padding:6px 2px}
 #gllc .gllc-sign{display:flex;gap:40px;margin-top:34px}#gllc .gllc-sign>div{flex:1 1 0;display:flex;align-items:flex-end;gap:8px;font-size:13px}#gllc .gllc-sign-date{flex:0 0 30%!important}#gllc .gllc-sign i{flex:1 1 auto;border-bottom:1px solid #333;height:18px}
 #gllc .gllc-pfoot{margin-top:14px;font-size:12px;color:#555;text-align:center}
 @media print{#gllc .gllc-print{display:block}}
+/* mobile print preview (inline, screenshot-friendly) */
+#gllc .gllc-preview{max-width:820px;margin:0 auto}
+#gllc .gllc-pvbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+#gllc .gllc-pvbar .gllc-btn{min-height:34px;padding:5px 12px;font-size:.88rem}
+#gllc .gllc-sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden;max-width:100%}
+#gllc .gllc-preview .gllc-print{display:block}
+#gllc .gllc-preview .gllc-ptabs>div{min-width:0}
+#gllc .gllc-preview .gllc-ptabs table{table-layout:auto}
+@media (max-width:640px){
+#gllc .gllc-sheet{padding:10px 8px;border-radius:6px}
+#gllc .gllc-preview .gllc-ph{gap:10px;padding-bottom:6px;margin-bottom:8px}
+#gllc .gllc-preview .gllc-ph img{height:44px}
+#gllc .gllc-preview .gllc-ph h1{font-size:16px}
+#gllc .gllc-preview .gllc-ph p{font-size:11.5px}
+#gllc .gllc-preview .gllc-ptabs{grid-template-columns:1fr;gap:10px}
+#gllc .gllc-preview .gllc-ptabs h2{font-size:14px}
+#gllc .gllc-preview .gllc-ptabs table{font-size:12px}
+#gllc .gllc-preview .gllc-ptabs th,#gllc .gllc-preview .gllc-ptabs td{padding:3px 4px}
+#gllc .gllc-preview .gllc-ptabs th{font-size:11px;line-height:1.2;vertical-align:bottom}
+#gllc .gllc-preview .gllc-sign{gap:16px;margin-top:22px}
+#gllc .gllc-preview .gllc-sign>div{font-size:12px}
+#gllc .gllc-preview .gllc-pfoot{font-size:11px;margin-top:10px}
+}
+@media print{#gllc .gllc-pvbar{display:none!important}#gllc .gllc-sheet{border:0;box-shadow:none;padding:0;border-radius:0}}
 </style>
 <style id="gllc-iframe-css">
 /* iframe embed: transparent page so the Carrd background shows through; fluid width on phones */
@@ -1365,8 +1389,29 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     if (b.hasAttribute('data-rm')) { S.lots.splice(+b.getAttribute('data-rm'), 1); S.mixPairs = []; S.auto = true; S.manual = false; draw(); return; }
     if (b.hasAttribute('data-clear')) { reset(); draw(); return; }
     if (b.hasAttribute('data-reset-split')) { S.auto = true; S.manual = false; draw(); return; }
-    if (b.hasAttribute('data-print')) { printIt(); return; }
+    if (b.hasAttribute('data-print')) { if (isMobile()) drawPreview(); else printIt(); return; }
+    if (b.hasAttribute('data-pv-back')) { draw(); afterSwitch(); return; }
+    if (b.hasAttribute('data-pv-print')) { printIt(); return; }
   });
+
+  // ---------- mobile print preview (Jared: open the PDF first on phones so it can be screenshotted and texted) ----------
+  function isMobile() {
+    try { return window.innerWidth <= 768 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; }
+  }
+  function afterSwitch() {
+    try { window.scrollTo(0, 0); } catch (e) { }
+    var h = function () { try { if (window.GLLC_HEIGHT) window.GLLC_HEIGHT.send(); } catch (e) { } };
+    h(); setTimeout(h, 120);
+    var img = root.querySelector('.gllc-preview img');
+    if (img && !img.complete) img.addEventListener('load', h);
+  }
+  function drawPreview() { // S is left untouched so Back (draw()) restores everything
+    root.innerHTML = '<div class="gllc-preview">' +
+      '<div class="gllc-pvbar"><button type="button" class="gllc-btn gllc-ghost" data-pv-back>&larr; Back</button>' +
+      '<button type="button" class="gllc-btn" data-pv-print>Print / Save PDF</button></div>' +
+      '<div class="gllc-sheet"><div class="gllc-print">' + printHtml() + '</div></div></div>';
+    afterSwitch();
+  }
 
   // ---------- print ----------
   function printName(id) { // Jared: nose rows just say "Nose"; short loading-order labels
