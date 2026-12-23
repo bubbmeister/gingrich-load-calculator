@@ -1496,10 +1496,10 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     if (b.hasAttribute('data-reset-split')) { if (isMulti()) S.pot = basePot(); S.auto = true; S.manual = false; draw(); return; } // multi-lot: empty chart, no autofill
     if (b.hasAttribute('data-print')) { if (isMobile()) drawPreview(); else printIt(); return; }
     if (b.hasAttribute('data-pv-back')) { closePreview(); draw(); afterSwitch(); return; }
-    if (b.hasAttribute('data-pv-share')) { sharePv(); return; }
-    if (b.hasAttribute('data-pv-jpg')) { shareJpg(); return; }
-    if (b.hasAttribute('data-share-pic')) { drawPreview(); return; }
-    if (b.hasAttribute('data-pv-print')) { printIt(); return; }
+    if (b.hasAttribute('data-pv-share')) { track('share-pdf'); sharePv(); return; }
+    if (b.hasAttribute('data-pv-jpg')) { track('share-jpg'); shareJpg(); return; }
+    if (b.hasAttribute('data-share-pic')) { track('share-pic'); drawPreview(); return; }
+    if (b.hasAttribute('data-pv-print')) { track('print'); printIt(); return; }
   });
 
   // ---------- mobile print preview (open the PDF first on phones so it can be screenshotted and texted) ----------
@@ -1645,6 +1645,9 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     document.body.appendChild(a); a.click();
     setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) { } }, 30000);
   }
+  function track(name) { // count one tap; never let the counter break sharing
+  try { window.goatcounter.count({ path: name, title: name, event: true, no_session: true }); } catch (e) { }
+  }
   function sharePv() { // Hub logic: share the PDF file if the browser can, else download it; print if the PDF failed
     var pv = PV; if (!pv) return;
     var name = pv.name, title = name.replace(/\.pdf$/i, '');
@@ -1783,5 +1786,8 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   setTimeout(schedule, 250);
 })();
 </script>
+<script data-goatcounter="https://bubbles.goatcounter.com/count"
+        data-goatcounter-settings='{"allow_frame": true}'
+        async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
