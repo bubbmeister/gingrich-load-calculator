@@ -1396,7 +1396,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       else if (o === 'long') S.type = 'long';
       else if (o === 'nose') { S.noseWant = t.checked; S.keepNose = t.checked; if (t.checked) delete S.userOff.nt; }
       else if (o === 'topgate' || o === 'bottomgate') { S[o === 'topgate' ? 'topGate' : 'bottomGate'] = t.checked; S.useGates = S.topGate || S.bottomGate; }
-      else if (o === 'shrink') { S.shrink = t.checked; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autoHead) applyGoalHead(); }
+      else if (o === 'shrink') { S.shrink = t.checked; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
       if (!isMulti()) { S.auto = true; S.manual = false; S.pot = null; } draw(); return; // multi-lot: ensurePot re-applies the options to the hand placement
     }
     if (lot && t.getAttribute('data-k') === 'name') { if (!t.value.trim()) t.value = +lot.getAttribute('data-lot') + 1; return; }
