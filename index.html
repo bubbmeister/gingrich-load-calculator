@@ -1247,6 +1247,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
         '<button type="button" class="gllc-btn gllc-ghost" data-clear>Start over</button>' +
         '<button type="button" class="gllc-btn gllc-ghost" data-print>Print / PDF</button>' +
+        '<button type="button" class="gllc-btn gllc-ghost" data-share-pic>Share picture</button>' +
         (S.manual ? '<button type="button" class="gllc-link" data-reset-split>Reset split</button>' : '') + '</div>' +
       '</div>' +
       '<div class="gllc-card gllc-map" id="gllc-map"></div>' +
@@ -1430,6 +1431,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     if (b.hasAttribute('data-print')) { if (isMobile()) drawPreview(); else printIt(); return; }
     if (b.hasAttribute('data-pv-back')) { closePreview(); draw(); afterSwitch(); return; }
     if (b.hasAttribute('data-pv-share')) { sharePv(); return; }
+    if (b.hasAttribute('data-pv-jpg')) { shareJpg(); return; }
+    if (b.hasAttribute('data-share-pic')) { drawPreview(); return; }
     if (b.hasAttribute('data-pv-print')) { printIt(); return; }
   });
 
@@ -1454,7 +1457,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     root.innerHTML = '<div class="gllc-preview">' +
       '<div class="gllc-pvbar"><button type="button" class="gllc-pv-back" data-pv-back>Back</button>' +
       '<span class="gllc-pv-t">' + esc(name) + '</span>' +
-      '<button type="button" data-pv-share>Share</button>' +
+      '<button type="button" data-pv-share>PDF</button>' +
+      '<button type="button" data-pv-jpg>JPG</button>' +
       '<button type="button" data-pv-print>Print</button></div>' +
       '<div class="gllc-pvpages"><div class="gllc-pvfit"><div class="gllc-sheet"><div class="gllc-print">' + printHtml() + '</div></div></div></div></div>';
     var img = root.querySelector('.gllc-sheet img');
@@ -1533,6 +1537,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
                     for (var i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
                     if (jpg.length < 4 || jpg[0] !== 0xFF || jpg[1] !== 0xD8) { fail(); return; }
                     done = true; clearTimeout(timer);
+                   pv.jpg = new Blob([jpg], { type: 'image/jpeg' });
                     resolve(pdfBlob(jpg, c.width, c.height));
                   } catch (e) { fail(); }
                 }, 60);
@@ -1593,6 +1598,21 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     }).catch(function () { try { last('print', 0); printIt(); } catch (e) { } });
   }
 
+  function shareJpg() { // share the page as a picture, or download it if sharing isn't available
+    var pv = PV; if (!pv) return;
+    var name = pv.name.replace(/\.pdf$/i, '.jpg');
+    var go = function () {
+      if (pv.dead) return;
+      if (!pv.jpg) { printIt(); return; }
+      var file = null;
+      try { file = new File([pv.jpg], name, { type: 'image/jpeg' }); } catch (e) { }
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') downloadBlob(pv.jpg, name); });
+      } else downloadBlob(pv.jpg, name);
+    };
+    if (pv.jpg) go(); else pv.promise.then(go);
+  }
+
   // ---------- print ----------
   function printName(id) { // nose rows just say "Nose"; short loading-order labels
     var N = { nt: 'Nose', nb: 'Nose', bt: 'Doghouse', mt: 'Top', mtf: 'Top Front', mtr: 'Top Rear', mb: 'Bottom', mbf: 'Bottom Front', mbr: 'Bottom Rear', bb: 'Back End' };
@@ -1628,7 +1648,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   }
   function printDoc(html, extraCss) { // the clean Letter print document (shared by Print and the Share PDF)
     var css = document.getElementById('gllc-css');
-    return '<!doctype html><html><head><meta charset="utf-8"><title>Gingrich Livestock Load chart</title><style>' + (css ? css.textContent : '') + '</style><style>body{margin:0;background:#fff}#gllc{max-width:none;padding:0}.gllc-print{display:block!important}@page{size:letter portrait;margin:12mm}' + (extraCss || '') + '</style></head><body><div id="gllc"><div class="gllc-print">' + html + '</div></div></body></html>';
+    return '<!doctype html><html><head><meta charset="utf-8"><title>Load chart</title><style>' + (css ? css.textContent : '') + '</style><style>body{margin:0;background:#fff}#gllc{max-width:none;padding:0}.gllc-print{display:block!important}@page{size:letter portrait;margin:12mm}' + (extraCss || '') + '</style></head><body><div id="gllc"><div class="gllc-print">' + html + '</div></div></body></html>';
   }
   function printIt() {
     var html = printHtml();
