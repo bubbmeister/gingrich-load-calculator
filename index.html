@@ -107,6 +107,7 @@ body{padding:6px 2px}
 #gllc .gllc-ptabs table{width:100%;border-collapse:collapse;font-size:13px}
 #gllc .gllc-ptabs th,#gllc .gllc-ptabs td{border-bottom:1px solid #bbb;padding:3px 6px;text-align:left}
 #gllc .gllc-ptabs .n{text-align:right}
+#gllc .gllc-ptabs td:first-child,#gllc .gllc-nowrap{white-space:nowrap}
 #gllc .gllc-ptabs tfoot td{border-top:2px solid #333}
 #gllc .gllc-sign{display:flex;gap:40px;margin-top:34px}#gllc .gllc-sign>div{flex:1 1 0;display:flex;align-items:flex-end;gap:8px;font-size:13px}#gllc .gllc-sign-date{flex:0 0 30%!important}#gllc .gllc-sign i{flex:1 1 auto;border-bottom:1px solid #333;height:18px}
 #gllc .gllc-pfoot{margin-top:14px;font-size:12px;color:#555;text-align:center}
@@ -1087,7 +1088,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   function pickSaved() { if (P.setRealLoads) P.setRealLoads(SAVED_LOADS.filter(function (c) { return (c.trailerType === 'long' ? 'long' : 'standard') === S.type; })); }
   var COLORS = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a', '#e8741a', '#00838f', '#5d4037', '#37474f'];
   var MAX_LOTS = 8;
-  var CATTLE_ORDER = ['nt', 'nb', 'bt', 'mt', 'mtf', 'mtr', 'mb', 'mbf', 'mbr', 'bb']; // loading order: nose, nose, doghouse, top (front, rear), bottom (front, rear), back end
+  var CATTLE_ORDER = ['nb', 'nt', 'bt', 'mt', 'mtf', 'mtr', 'mb', 'mbf', 'mbr', 'bb']; // loading order: bottom nose, top nose, doghouse, top (front, rear), bottom (front, rear), back end
   var PIG_IDS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'];
   var PIG_PRINT_ORDER = ['p9', 'p10', 'p5', 'p6', 'p7', 'p1', 'p4', 'p2', 'p3', 'p8']; // Print / PDF loading order: front bottom, rear bottom, nose bottom, front middle, rear middle, nose top, doghouse, front top, rear top, back end
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1303,7 +1304,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       }
       if (!pigs()) inner += '<label class="gllc-off"><input type="checkbox" data-sec-off="' + id + '"' + (off ? ' checked' : '') + (id === 'nt' && pot.noseDeck === false ? ' disabled' : '') + '> Do not use</label>';
     } else {
-      inner = parts.filter(function (q) { return Number(q.head) > 0; }).map(function (q) { var e = byId[q.lsId]; return '<div class="gllc-pline">' + (list.length > 1 && e ? '<i style="background:' + e.color + '"></i>' : '') + '<b>' + q.head + '</b> head' + (list.length > 1 && e ? '<div style="font-size:.75rem">' + esc(lotName(e._i)) + '</div>' : '') + '</div>'; }).join('') || '<span class="gllc-empty">' + (off ? 'Do not use' : '—') + '</span>';
+      inner = parts.filter(function (q) { return Number(q.head) > 0; }).sort(function (a, b) { return Number(String(a.lsId).replace(/^calc/, '')) - Number(String(b.lsId).replace(/^calc/, '')); }).map(function (q) { var e = byId[q.lsId]; return '<div class="gllc-pline">' + (list.length > 1 && e ? '<i style="background:' + e.color + '"></i>' : '') + '<b>' + q.head + '</b> head' + (list.length > 1 && e ? '<div style="font-size:.75rem">' + esc(lotName(e._i)) + '</div>' : '') + '</div>'; }).join('') || '<span class="gllc-empty">' + (off ? 'Do not use' : '—') + '</span>';
     }
     var pct = null;
     if (!pigs() && c.head > 0 && c.lbs > 0) pct = pctOf(id, parts, byId);
@@ -1645,8 +1646,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   }
 
   // ---------- print ----------
-  function printName(id) { // nose rows just say "Nose"; short loading-order labels
-    var N = { nt: 'Nose', nb: 'Nose', bt: 'Doghouse', mt: 'Top', mtf: 'Top Front', mtr: 'Top Rear', mb: 'Bottom', mbf: 'Bottom Front', mbr: 'Bottom Rear', bb: 'Back End' };
+  function printName(id) { // short loading-order labels; just "Nose" when the nose deck is off
+    var N = { nt: 'Top Nose', nb: S.pot && S.pot.noseDeck === false ? 'Nose' : 'Bottom Nose', bt: 'Doghouse', mt: 'Top', mtf: 'Top Front', mtr: 'Top Rear', mb: 'Bottom', mbf: 'Bottom Front', mbr: 'Bottom Rear', bb: 'Back End' };
     return N[id] || P.secName(id);
   }
   function printHtml() {
@@ -1656,23 +1657,26 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     var when = new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: 'short', day: 'numeric' });
     var lots = S.lots.map(function (l, i) {
       var pig = isPig(l); if (pig !== pg || !(Number(l.head) > 0)) return '';
-      return '<tr><td>' + esc(lotName(i)) + '</td><td>' + (pig ? 'Pigs' : 'Cattle') + '</td><td class="n">' + fmt(Math.round(Number(l.head))) + '</td>' + (pg ? '' : '<td class="n">' + (Number(l.per) > 0 ? fmt(Math.round(Number(l.per))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(Math.round(Number(l.total))) : '') + '</td>') + '</tr>';
+      return '<tr><td>' + esc(lotName(i)) + '</td><td class="n">' + fmt(Math.round(Number(l.head))) + '</td>' + (pg ? '' : '<td class="n">' + (Number(l.per) > 0 ? fmt(Math.round(Number(l.per))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(Math.round(Number(l.total))) : '') + '</td>') + '</tr>';
     }).join('');
+    var used = S.lots.filter(function (l) { return isPig(l) === pg && Number(l.head) > 0; });
+    var lotHead = used.reduce(function (t, l) { return t + Math.round(Number(l.head)); }, 0);
+    var lotLbs = used.every(function (l) { return Number(l.total) > 0; }) ? used.reduce(function (t, l) { return t + Math.round(Number(l.total)); }, 0) : null; // blank if a lot has no weight
     var order = pg ? PIG_PRINT_ORDER : CATTLE_ORDER, total = 0;
     var rows = order.map(function (id) {
-      var parts = ((S.pot.sec || {})[id] || []).filter(function (q) { return q && Number(q.head) > 0; });
+      var parts = ((S.pot.sec || {})[id] || []).filter(function (q) { return q && Number(q.head) > 0; }).sort(function (a, b) { return Number(String(a.lsId).replace(/^calc/, '')) - Number(String(b.lsId).replace(/^calc/, '')); }); // same order as the Lots table
       var off = isOff(id);
       if (id === 'nt' && !pg && S.pot.noseDeck === false) return ''; // nose deck off: only one Nose row (the nose bottom)
       if (!parts.length && !off) return '';
       var n = parts.reduce(function (t, q) { return t + (Number(q.head) || 0); }, 0); total += n;
       var who = parts.map(function (q) { return lotName(Number(String(q.lsId).replace(/^calc/, '')) - 1); }).join(', ');
-      return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + (n || '') + '</td></tr>';
+      return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + parts.map(function (q) { return Number(q.head); }).join('+') + '</td></tr>'; // mixed lots: 3+2
     }).join('');
-    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and bottom gates used' : S.topGate ? 'Top gate used' : S.bottomGate ? 'Bottom gate used' : 'No gates', S.shrink ? '4% shrink used' : 'Walk-on weight used']).concat([when]).join(' · ');
-    return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + '</p></div></div>' +
+    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and bottom gates used' : S.topGate ? 'Top gate used' : S.bottomGate ? 'Bottom gate used' : 'No gates', S.shrink ? '4% shrink used' : 'Walk-on weight used']).join(' · ');
+    return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + ' · <span class="gllc-nowrap">' + esc(when) + '</span></p></div></div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
-      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th>Type</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n">Weight per head (lb)</th><th class="n">Total weight (lb)</th>') + '</tr></thead><tbody>' + lots + '</tbody></table></div>' : '') +
+      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n">Weight per head (lb)</th><th class="n">Total weight (lb)</th>') + '</tr></thead><tbody>' + lots + '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + fmt(lotHead) + '</b></td>' + (pg ? '' : '<td></td><td class="n"><b>' + (lotLbs == null ? '' : fmt(lotLbs)) + '</b></td>') + '</tr></tfoot></table></div>' : '') +
       '<div><h2>Head per compartment</h2>' + (rows ? '<table><thead><tr><th>Compartment</th><th>Lots</th><th class="n">Head</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td><b>Total</b></td><td></td><td class="n"><b>' + total + '</b></td></tr></tfoot></table>' : '<p>No head on the chart.</p>') + '</div></div>' +
       '<div class="gllc-sign"><div><span>Driver / Shipper signature</span><i></i></div><div class="gllc-sign-date"><span>Date</span><i></i></div></div>' +
       '<p class="gllc-pfoot">Autofill is suggestion only. Your trailer may differ. Don\'t be dumb.</p>';
