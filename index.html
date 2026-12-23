@@ -1668,7 +1668,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + (n || '') + '</td></tr>';
     }).join('');
     var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.useGates ? 'Gates used' : 'No gates', S.shrink ? '4% shrink used' : 'Walk-on weight used']).concat([when]).join(' · ');
-    return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>Gingrich Livestock · ' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + '</p></div></div>' +
+    return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + '</p></div></div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
       (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th>Type</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n">Weight per head (lb)</th><th class="n">Total weight (lb)</th>') + '</tr></thead><tbody>' + lots + '</tbody></table></div>' : '') +
