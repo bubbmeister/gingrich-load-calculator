@@ -12,7 +12,7 @@ html,body{margin:0;padding:0;background:transparent}
 body{padding:6px 2px}
 </style>
 <style id="gllc-css">
-#gllc{--g:#1f3d2b;--o:#e8741a;--line:#d3d9dd;--page:#f6f5f1;--sub:#5b6660;--ink:#1d2420;box-sizing:border-box;max-width:860px;margin:0 auto;padding:4px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.4;color:var(--ink);text-align:left}
+#gllc{--g:#1f3d2b;--o:#e8741a;--line:#d3d9dd;--page:#f6f5f1;--sub:#5b6660;--ink:#1d2420;box-sizing:border-box;max-width:1200px;margin:0 auto;padding:4px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.4;color:var(--ink);text-align:left}
 #gllc *,#gllc *::before,#gllc *::after{box-sizing:border-box}
 #gllc .gllc-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 #gllc .gllc-h{margin:0 0 8px;font-size:1.25rem;font-weight:800;color:var(--ink)}
@@ -136,6 +136,13 @@ html.gllc-pv-on body{background:#fff}
 </style>
 <style id="gllc-iframe-css">
 /* iframe embed: transparent page so the Carrd background shows through; fluid width on phones */
+/* wide screens: bigger text and boxes on the trailer chart (screen only; the printout keeps its own sizes) */
+@media screen and (min-width:900px){
+#gllc #gllc-map .gllc-labels,#gllc #gllc-map .gllc-name{font-size:1rem}
+#gllc #gllc-map .gllc-cell{padding:8px;gap:7px}
+#gllc #gllc-map .gllc-cell input[type=number],#gllc #gllc-map .gllc-cell select{min-height:50px;font-size:1.25rem}
+#gllc #gllc-map .gllc-off{font-size:.95rem}#gllc #gllc-map .gllc-off input{width:20px;height:20px}
+#gllc #gllc-map .gllc-wt{font-size:1.15rem}}
 html,body{background:transparent;height:auto;min-height:0}
 #gllc{width:100%}
 @media (max-width:520px){body{padding:4px 0}#gllc{padding:2px}}
@@ -388,6 +395,8 @@ function potCheck(list, pot) {
       if (unknown) warns.push(secName(id) + ': enter the weight and # of head on its livestock entry to check the limit.');
     });
 
+    var noseLbs = sec.nt.lbs + sec.nb.lbs; // nose top + nose bottom
+    if (noseLbs > 10000) warns.push('Heavy drives: ' + noseLbs.toLocaleString('en-CA') + ' lb in the nose.');
     lotWarns(list, pot, warns);
     return { limits: L, sec: sec, warns: warns };
   }
