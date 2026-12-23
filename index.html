@@ -1170,6 +1170,25 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       if (hit) hit.head = (Number(hit.head) || 0) + n;
       else arr.push({ lsId: lsId, head: n });
     }
+    // Bottom first: when leftover head has to go over what fits, the extra goes on the bottom deck, so the top never
+    // ends up with more head than the bottom because of it. Only the leftover head moves. (Cattle, one lot.)
+    function extraToBottom(lsId, targets, share) {
+      var extra = {}; share.forEach(function (x) { extra[targets[x.k].id] = x.n; });
+      function headIn(id) { return (pot.sec[id] || []).reduce(function (t, q) { return t + (q && q.lsId === lsId ? Number(q.head) || 0 : 0); }, 0); }
+      function total(ids) { return ids.reduce(function (t, id) { return t + headIn(id); }, 0); }
+      function fullness(id) { return headIn(id) / feetOf(id); }
+      [[['nt'], ['nb']], [['mt', 'mtf', 'mtr'], ['mb', 'mbf', 'mbr']], [['bt', 'btf', 'btr'], ['bb']]].forEach(function (pair) {
+        var isOpen = function (id) { return targets.some(function (o) { return o.id === id; }); };
+        var tops = pair[0].filter(isOpen), bots = pair[1].filter(isOpen);
+        while (tops.length && bots.length && total(tops) > total(bots)) {
+          var from = tops.filter(function (id) { return extra[id] > 0; }).sort(function (a, b) { return fullness(b) - fullness(a); })[0];
+          if (!from) return;
+          var to = bots.slice().sort(function (a, b) { return fullness(a) - fullness(b); })[0];
+          addTo(to, lsId, 1); extra[from]--;
+          pot.sec[from].forEach(function (q) { if (q && q.lsId === lsId) q.head = Number(q.head) - 1; });
+        }
+      });
+    }
     lots.forEach(function (s) {
       var placed = 0;
       Object.keys(pot.sec).forEach(function (id) {
@@ -1190,6 +1209,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       var left = rem - share.reduce(function (t, x) { return t + x.n; }, 0);
       share.slice().sort(function (x, y) { return y.r - x.r || x.k - y.k; }).forEach(function (x) { if (left > 0) { x.n++; left--; } });
       share.forEach(function (x) { addTo(targets[x.k].id, s.id, x.n); });
+      if (!pg && lots.length === 1) extraToBottom(s.id, targets, share);
     });
             Object.keys(pot.sec).forEach(function (id) {
       pot.sec[id] = (pot.sec[id] || []).filter(function (q) { return q && Number(q.head) > 0; });
@@ -1396,7 +1416,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       else if (o === 'long') S.type = 'long';
       else if (o === 'nose') { S.noseWant = t.checked; S.keepNose = t.checked; if (t.checked) delete S.userOff.nt; }
       else if (o === 'topgate' || o === 'bottomgate') { S[o === 'topgate' ? 'topGate' : 'bottomGate'] = t.checked; S.useGates = S.topGate || S.bottomGate; }
-      else if (o === 'shrink') { S.shrink = t.checked; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autoHead) applyGoalHead(); }
+      else if (o === 'shrink') { S.shrink = t.checked; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
       if (!isMulti()) { S.auto = true; S.manual = false; S.pot = null; } draw(); return; // multi-lot: ensurePot re-applies the options to the hand placement
     }
     if (lot && t.getAttribute('data-k') === 'name') { if (!t.value.trim()) t.value = +lot.getAttribute('data-lot') + 1; return; }
