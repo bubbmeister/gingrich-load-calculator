@@ -69,7 +69,7 @@ body{padding:6px 2px}
 #gllc .gllc-part select{font-size:13px;min-height:30px;padding:2px 4px}
 #gllc .gllc-off{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600}
 #gllc .gllc-off input{width:16px;height:16px}
-#gllc .gllc-wt{font-size:.75rem;text-align:center;color:var(--sub);white-space:nowrap}
+#gllc .gllc-wt{font-size:.9rem;font-weight:700;text-align:center;color:var(--ink);white-space:normal}
 #gllc .gllc-pct{font-weight:700}
 #gllc .gllc-pct.is-over{color:#c62828;font-weight:800}
 #gllc .gllc-pline{text-align:center;font-weight:600}
@@ -94,7 +94,7 @@ body{padding:6px 2px}
 #gllc .gllc-pigdb .gllc-pigdb-wheels i{width:max(26px,7.4cqw);height:max(26px,7.4cqw);border-width:max(6px,1.8cqw)}
 #gllc .gllc-pigdb .gllc-name{white-space:normal;overflow:visible;text-overflow:clip;text-transform:none;font-size:.75rem;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center}
 #gllc .gllc-pigdb .gllc-wt{font-size:.7rem;line-height:1.2}
-@media (max-width:520px){#gllc .gllc-card{padding:10px}#gllc .gllc-opts{gap:2px 12px;padding:4px 8px}#gllc .gllc-cell{padding:3px}#gllc .gllc-off{font-size:.68rem}#gllc .gllc-wt{font-size:.66rem}}
+@media (max-width:520px){#gllc .gllc-card{padding:10px}#gllc .gllc-opts{gap:2px 12px;padding:4px 8px}#gllc .gllc-cell{padding:3px}#gllc .gllc-off{font-size:.68rem}#gllc .gllc-wt{font-size:.75rem}}
 /* print page */
 #gllc .gllc-print{display:none}
 #gllc .gllc-ph{display:flex;align-items:center;gap:18px;border-bottom:2px solid #1f3d2b;padding-bottom:8px;margin-bottom:10px}
@@ -252,7 +252,7 @@ function livestockMath(s) {
 var COLOR_NAMES = { '#c44b00': 'Orange', '#1565c0': 'Blue', '#c62828': 'Red', '#00838f': 'Teal', '#6a1b9a': 'Purple', '#2e7d32': 'Green', '#a85f00': 'Amber', '#ad1457': 'Pink', '#0d47a1': 'Navy', '#4a7c23': 'Olive',
     '#5d4037': 'Brown', '#0277bd': 'Sky blue', '#bf360c': 'Rust', '#37474f': 'Slate', '#4527a0': 'Violet', '#d84315': 'Deep orange', '#00695c': 'Dark teal', '#4a148c': 'Plum', '#8e4b10': 'Bronze', '#1a237e': 'Midnight', '#888': 'Grey', '#888888': 'Grey' };
 function colorName(c, i) { var n = COLOR_NAMES[String(c || '').toLowerCase()]; return n || ('Colour ' + ((i || 0) + 1)); }
-function lsLabel(s, i) { return colorName(s && s.color || COLORS[0], i) + ' lot'; }
+function lsLabel(s, i) { if (s && s.lotLabel) return s.lotLabel; return colorName(s && s.color || COLORS[0], i) + ' lot'; }
 function rowLots(list, pot) {
     list = list || [];
     var legacy = {}, used = {}, out = [], changed = false;
@@ -1121,7 +1121,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     return S.lots.map(function (l, i) {
       var head = Number(l.head) > 0 ? Math.round(Number(l.head)) : null, per = Number(l.per) > 0 ? Number(l.per) : null, tot = Number(l.total) > 0 ? Math.round(Number(l.total)) : null;
       if (S.shrink) { per = per ? per * 0.96 : null; tot = tot ? Math.round(tot * 0.96) : null; }
-      return { id: 'calc' + (i + 1), kind: 'livestock', livestockType: l.type, head: head, weight: l.last === 'total' ? (head ? tot : null) : head && per ? Math.round(head * per) : null, weightUnit: 'lb', color: COLORS[i % COLORS.length], _pig: isPig(l), _i: i };
+      return { id: 'calc' + (i + 1), kind: 'livestock', livestockType: l.type, head: head, weight: l.last === 'total' ? (head ? tot : null) : head && per ? Math.round(head * per) : null, weightUnit: 'lb', color: COLORS[i % COLORS.length], _pig: isPig(l), _i: i, lotLabel: lotName(i) };
     }).filter(function (o) { return o._pig === pg; });
   }
   function goalHeadNow() {
@@ -1294,9 +1294,14 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
         var q0 = parts[0];
         inner += '<input type="number" class="gllc-head" data-sec-head="' + id + '" data-part="0" min="0" max="999" step="1" inputmode="numeric" placeholder="head" aria-label="' + esc(P.secName(id)) + ': # of head" value="' + esc(q0 && q0.head != null ? q0.head : '') + '"' + (off && !(id === 'nt') ? ' disabled' : off ? ' disabled' : '') + '>';
       }
+      if (!pigs() && !off && (parts.length === 1 || list.length === 1)) {
+        var hl = byId[parts.length ? parts[0].lsId : list[0].id], hm = hl && P.livestockMath(hl);
+        var hd = hm && hm.avgLbs ? P.cattlePerFoot(hm.avgLbs) : 0;
+        if (hd > 0) inner += '<div style="font-size:.7rem;font-weight:400;text-align:center;color:var(--sub)">' + S.goal + '% = ' + Math.floor(feetOf(id) * hd * (S.goal + 0.49) / 100) + ' head</div>';
+      }
       if (!pigs()) inner += '<label class="gllc-off"><input type="checkbox" data-sec-off="' + id + '"' + (off ? ' checked' : '') + (id === 'nt' && pot.noseDeck === false ? ' disabled' : '') + '> Do not use</label>';
     } else {
-      inner = parts.filter(function (q) { return Number(q.head) > 0; }).map(function (q) { var e = byId[q.lsId]; return '<div class="gllc-pline">' + (list.length > 1 && e ? '<i style="background:' + e.color + '"></i>' : '') + '<b>' + q.head + '</b> head</div>'; }).join('') || '<span class="gllc-empty">' + (off ? 'Do not use' : '—') + '</span>';
+      inner = parts.filter(function (q) { return Number(q.head) > 0; }).map(function (q) { var e = byId[q.lsId]; return '<div class="gllc-pline">' + (list.length > 1 && e ? '<i style="background:' + e.color + '"></i>' : '') + '<b>' + q.head + '</b> head' + (list.length > 1 && e ? '<div style="font-size:.75rem">' + esc(lotName(e._i)) + '</div>' : '') + '</div>'; }).join('') || '<span class="gllc-empty">' + (off ? 'Do not use' : '—') + '</span>';
     }
     var pct = null;
     if (!pigs() && c.head > 0 && c.lbs > 0) pct = pctOf(id, parts, byId);
@@ -1379,7 +1384,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     var t = e.target, lot = t.closest('[data-lot]');
     if (lot && t.getAttribute('data-k') === 'name') { setLotName(lot, t); return; }
     if (lot && t.getAttribute('data-k') && t.getAttribute('data-k') !== 'type') { lotEdit(lot, t); autoAgain(); drawMap(); return; }
-    if (t.hasAttribute('data-sec-head')) { applyCell(t.getAttribute('data-sec-head')); manualNote(); }
+    if (t.hasAttribute('data-sec-head')) { applyCell(t.getAttribute('data-sec-head')); manualNote(); liveMap(); }
   });
   root.addEventListener('change', function (e) {
     var t = e.target, lot = t.closest('[data-lot]');
@@ -1416,6 +1421,20 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       S.pot.sec[sid] = (S.pot.sec[sid] || []).concat([{ lsId: t.value, head: null }]); setManual(); drawMap(); return;
     }
   });
+  function liveMap() { // update weights and percentages without touching the box being typed in
+    var d = diagramHtml(lotList(), true), tmp = document.createElement('div');
+    tmp.innerHTML = d.body;
+    [].forEach.call(root.querySelectorAll('#gllc-map [data-sec]'), function (cell) {
+      var n = tmp.querySelector('[data-sec="' + cell.getAttribute('data-sec') + '"]'); if (!n) return;
+      var was = cell.querySelector('.gllc-wt'), now = n.querySelector('.gllc-wt');
+      if (was) was.remove();
+      if (now) cell.appendChild(now);
+      cell.className = n.className;
+      cell.setAttribute('style', n.getAttribute('style') || '');
+    });
+    var basis = root.querySelector('#gllc-map .gllc-basis');
+    if (basis) basis.textContent = d.basis;
+  }
   function refocus(t) {
     var sel = '#gllc-map [data-sec-head="' + t.getAttribute('data-sec-head') + '"][data-part="' + t.getAttribute('data-part') + '"]';
     setTimeout(function () { var a = document.activeElement; if (a && a.hasAttribute && a.hasAttribute('data-sec-head')) return; }, 0);
