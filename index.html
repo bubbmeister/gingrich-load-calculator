@@ -1104,7 +1104,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   function fmt(n) { return Number(n).toLocaleString('en-CA'); }
   function newLot(type) { return { head: '', per: '', total: '', last: 'per', type: type || 'Cattle' }; }
   var S;
-  function reset() { S = { type: 'standard', noseWant: true, keepNose: false, useGates: false, topGate: false, bottomGate: false, shrink: false, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
+  function reset() { S = { type: 'standard', noseWant: true, keepNose: false, useGates: false, topGate: false, bottomGate: false, shrink: false, shrinkPct: 4, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
   reset();
  function lotName(i) { var l = S.lots[i], n = l && l.name ? String(l.name).trim() : ''; return 'Lot ' + (n || (i + 1)); }
   function setLotName(row, t) {
@@ -1131,14 +1131,14 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     var pg = pigs();
     return S.lots.map(function (l, i) {
       var head = Number(l.head) > 0 ? Math.round(Number(l.head)) : null, per = Number(l.per) > 0 ? Number(l.per) : null, tot = Number(l.total) > 0 ? Math.round(Number(l.total)) : null;
-      if (S.shrink) { per = per ? per * 0.96 : null; tot = tot ? Math.round(tot * 0.96) : null; }
+      if (S.shrink) { per = per ? per * keepPart() : null; tot = tot ? Math.round(tot * keepPart()) : null; }
       return { id: 'calc' + (i + 1), kind: 'livestock', livestockType: l.type, head: head, weight: l.last === 'total' ? (head ? tot : null) : head && per ? Math.round(head * per) : null, weightUnit: 'lb', color: COLORS[i % COLORS.length], _pig: isPig(l), _i: i, lotLabel: lotName(i) };
     }).filter(function (o) { return o._pig === pg; });
   }
   function goalHeadNow() {
     var lot = S.lots[0]; if (pigs() || !lot) return null;
    var per = Number(lot.per); if (!(per > 0)) return null;
-    if (S.shrink) per = per * 0.96;
+    if (S.shrink) per = per * keepPart();
     return P.sheetGoalHead({ trailer: trailerName(), pot: basePot(), avgLb: per, aimPct: S.goal });
   }
   function applyGoalHead() {
@@ -1147,6 +1147,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     if (Number(lot.per) > 0) lot.total = String(Math.round(n * Number(lot.per)));
     return true;
   }
+  function clampShrink(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 4; return Math.max(0, Math.min(20, Math.round(n * 10) / 10)); }
+function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps keepPart()
   function clampGoal(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 90; return Math.max(1, Math.min(100, Math.round(n))); }
   // ---------- fill (same call the Hub Load chart makes, Balanced mode, no saved loads) ----------
   function fill() {
@@ -1282,7 +1284,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
         (pg ? '' : '<label><input type="checkbox" data-opt="nose"' + (S.noseWant ? ' checked' : '') + '> Use nose deck</label>' +
         '<label><input type="checkbox" data-opt="topgate"' + (S.topGate ? ' checked' : '') + '> Use top gate</label>' +
         '<label><input type="checkbox" data-opt="bottomgate"' + (S.bottomGate ? ' checked' : '') + '> Use bottom gate</label>' +
-        '<label><input type="checkbox" data-opt="shrink"' + (S.shrink ? ' checked' : '') + '> Use 4% shrink</label>') +
+        '<label><input type="checkbox" data-opt="shrink"' + (S.shrink ? ' checked' : '') + '> Use shrink</label><label><input type="number" data-opt="shrinkpct" min="0" max="20" step="0.1" value="' + S.shrinkPct + '" style="width:64px"> % shrink</label>') +
       '</div>' +
       '<div class="gllc-lots">' + lotHtml() + '</div>' +
       '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
@@ -1384,7 +1386,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     box.innerHTML = '<h2 class="gllc-h">' + (pigs() ? 'Pig chart' : 'Load chart') + '</h2><p class="gllc-basis">' + esc(d.basis) + '</p>' +
       (msgs.length ? '<p class="gllc-warn">' + msgs.map(esc).join(' ') + '</p>' : '') + '<div class="gllc-wmwrap">' + d.body + wm + '</div>' +
       '<p class="gllc-note">Estimate only — use your head.</p>' +
-      '<p class="gllc-note">Percentages are based on a combination of published sq. ft. guidelines, not personal opinion. Heavier cattle can be loaded tighter. This isn’t a tool to tell you HOW to load cattle; it’s a tool to make a diagram. There are no safeties built into this app, so use the one between your ears. Drivers are responsible for the wellbeing of livestock and have the right to say no.</p>';
+      '<p class="gllc-note">Percentages are based on a combination of published sq. ft. guidelines, not personal opinion. Heavy cattle can be loaded tighter. Using shrunk weights on Heavy cattle yields better results. This isn’t a tool to tell you HOW to load cattle; it’s a tool to make a diagram. There are no safeties built into this app, so use the one between your ears. Drivers are responsible for the wellbeing of livestock and have the right to say no.</p>';
     var rb = root.querySelector('[data-reset-split]'); if (!!rb !== !!S.manual) { draw(); }
   }
 
@@ -1427,6 +1429,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       else if (o === 'nose') { S.noseWant = t.checked; S.keepNose = t.checked; if (t.checked) delete S.userOff.nt; }
       else if (o === 'topgate' || o === 'bottomgate') { S[o === 'topgate' ? 'topGate' : 'bottomGate'] = t.checked; S.useGates = S.topGate || S.bottomGate; }
       else if (o === 'shrink') { S.shrink = t.checked; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
+      else if (o === 'shrinkpct') { S.shrinkPct = clampShrink(t.value); }
+      else if (o === 'shrinkpct') { S.shrinkPct = clampShrink(t.value); if (S.shrink && S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
       if (!isMulti()) { S.auto = true; S.manual = false; S.pot = null; } draw(); return; // multi-lot: ensurePot re-applies the options to the hand placement
     }
     if (lot && t.getAttribute('data-k') === 'name') { if (!t.value.trim()) t.value = +lot.getAttribute('data-lot') + 1; return; }
@@ -1685,7 +1689,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     var list = lotList(), d = diagramHtml(list, false), pg = pigs();
     var logo = root.getAttribute('data-logo') || '';
     var when = new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: 'short', day: 'numeric' });
-    var shrunk = function (l) { return Math.round(Math.round(Number(l.total)) * 0.96); }; // walk-on weight less 4%, shown whether or not Use 4% shrink is on
+    var shrunk = function (l) { return Math.round(Math.round(Number(l.total)) * keepPart()); }; // walk-on weight less 4%, shown whether or not Use 4% shrink is on
     var lots = S.lots.map(function (l, i) {
       var pig = isPig(l); if (pig !== pg || !(Number(l.head) > 0)) return '';
       return '<tr><td>' + esc(lotName(i)) + '</td><td class="n">' + fmt(Math.round(Number(l.head))) + '</td>' + (pg ? '' : '<td class="n">' + (Number(l.per) > 0 ? fmt(Math.round(Number(l.per))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(Math.round(Number(l.total))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(shrunk(l)) : '') + '</td>') + '</tr>';
@@ -1704,11 +1708,11 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       var who = parts.map(function (q) { return lotName(Number(String(q.lsId).replace(/^calc/, '')) - 1); }).join(', ');
       return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + parts.map(function (q) { return Number(q.head); }).join('+') + '</td></tr>'; // mixed lots: 3+2
     }).join('');
-    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and bottom gates used' : S.topGate ? 'Top gate used' : S.bottomGate ? 'Bottom gate used' : 'No gates', S.shrink ? '4% shrink used' : 'Walk-on weight used']).join(' · ');
+    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and bottom gates used' : S.topGate ? 'Top gate used' : S.bottomGate ? 'Bottom gate used' : 'No gates', S.shrink ? S.shrinkPct + '% shrink used' : 'Walk-on weight used']).join(' · ');
     return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + ' · <span class="gllc-nowrap">' + esc(when) + '</span></p></div></div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
-      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n gllc-nowrap">Weight per<br>head (lb)</th><th class="n gllc-nowrap">Walk-on<br>weight (lb)</th><th class="n gllc-nowrap">Shrunk 4%<br>weight (lb)</th>') + '</tr></thead><tbody>' + lots + '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + fmt(lotHead) + '</b></td>' + (pg ? '' : '<td></td><td class="n"><b>' + (lotLbs == null ? '' : fmt(lotLbs)) + '</b></td><td class="n"><b>' + (lotShrunk == null ? '' : fmt(lotShrunk)) + '</b></td>') + '</tr></tfoot></table></div>' : '') +
+      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n gllc-nowrap">Weight per<br>head (lb)</th><th class="n gllc-nowrap">Walk-on<br>weight (lb)</th><th class="n gllc-nowrap">Shrunk ' + S.shrinkPct + '%<br>weight (lb)</th>') + '</tr></thead><tbody>' + lots + '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + fmt(lotHead) + '</b></td>' + (pg ? '' : '<td></td><td class="n"><b>' + (lotLbs == null ? '' : fmt(lotLbs)) + '</b></td><td class="n"><b>' + (lotShrunk == null ? '' : fmt(lotShrunk)) + '</b></td>') + '</tr></tfoot></table></div>' : '') +
       '<div><h2>Head per compartment</h2>' + (rows ? '<table><thead><tr><th>Compartment</th><th>Lots</th><th class="n">Head</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td><b>Total</b></td><td></td><td class="n"><b>' + total + '</b></td></tr></tfoot></table>' : '<p>No head on the chart.</p>') + '</div></div>' +
       '<div class="gllc-sign"><div><span>Driver / Shipper signature</span><i></i></div><div class="gllc-sign-date"><span>Date</span><i></i></div></div>' +
       '<p class="gllc-pfoot">Autofill is suggestion only. Your trailer may differ. Don\'t be dumb.</p>';
