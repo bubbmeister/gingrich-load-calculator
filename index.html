@@ -327,11 +327,11 @@ function totalLbs(list) { var t = 0; (list || []).filter(isLivestock).forEach(fu
 var DEFAULT_LOAD_RULES = { heavyLb: 60000,
     heavy: { nose: 5250, noseOnly: 6250, centreTop: null, centreBottom: null, doghouse: 8500, backEnd: 11800 },
     light: { nose: 4750, noseOnly: 6000, centreTop: null, centreBottom: null, doghouse: 7500, backEnd: 10500 },
-    // 3.9 #130 (Jared, Dec 4 2026 12:34-12:37 AM): auto-fill rules for cattle. Nose top skipped when the average is over
+    // 3.9 #130 (Dec 4 2026 12:34-12:37 AM): auto-fill rules for cattle. Nose top skipped when the average is over
     // noseTopMaxAvg lb a head; centre decks under centreMinLb each take head from the doghouse, then the back end; when the nose
     // deck is used the nose top gets at least noseMinTop head and the nose bottom at least noseMinBottom.
     auto: { noseTopMaxAvg: 850, centreMinLb: 16500, noseMinTop: 6, noseMinBottom: 7, savedBias: 50 }, // 3.12 #162: 0 = rules only, 50 = current blend, 100 = heavily saved charts
-    // 3.9 #131 (Jared, Dec 4 2026 12:39-12:47 AM): the pig chart. Head count only. max = most head per section 1..10 (a full load is
+    // 3.9 #131 (Dec 4 2026 12:39-12:47 AM): the pig chart. Head count only. max = most head per section 1..10 (a full load is
     // their sum, 195); a short load takes 1 head per section in takeOrder, round after round; an over-full load adds 1 per section
     // in takeOrder reversed; with noseSkip on, the noseSections are passed over on every odd round (1st, 3rd, ...).
     pigs: { max: [15, 19, 21, 20, 15, 19, 21, 25, 19, 21], takeOrder: [6, 7, 9, 10, 8, 5, 1, 4, 3, 2], noseSkip: true, noseSections: [1, 5] } };
@@ -375,7 +375,7 @@ function potCheck(list, pot) {
     secIdsOf(pot).forEach(function (id) {
       var parts = pot.sec[id] || [], lbs = 0, head = 0, unknown = false;
       parts.forEach(function (p) { var e = by[p.lsId]; head += Number(p.head) || 0; if (e && e.m.avgLbs) lbs += (Number(p.head) || 0) * e.m.avgLbs; else if (p.head) unknown = true; });
-      // 3.43 #772 (Jared, chat, Dec 16 2026 10:57 AM): a section is no longer flagged for its weight over the lb limit; only over 100% of the
+      // 3.43 #772 (chat, Dec 16 2026 10:57 AM): a section is no longer flagged for its weight over the lb limit; only over 100% of the
       // Animal Density Data.xlsx floor space flags it (densOver, the "Over 100%" warning). The lb limits stay in the Load chart rules.
       var lim = L.lim[id], over = false;
       var unused = (pot.off[id]) && head > 0;
@@ -482,7 +482,7 @@ function sheetAutofill(list, pot, opts) {
     var s = lots[0], avg = livestockMath(s).avgLbs, total = Number(s.head), tr = trailerOf(opts.trailer), dens = cattlePerFoot(avg);
     if (!tr || !(dens > 0)) { opts._why = 'The spreadsheet has no number for this weight, so the Balanced fill was used.'; return null; }
     var off = Object.assign({}, pot.off); if (pot.noseDeck === false) off.nt = true;
-    // 3.13 #182 (Jared, Dec 5 2026 12:25 PM): no nose deck first any more. Every section in use gets the same share of its spreadsheet
+    // 3.13 #182 (Dec 5 2026 12:25 PM): no nose deck first any more. Every section in use gets the same share of its spreadsheet
     // number (head spread by section feet in whole head; each extra head goes where it leaves the lowest density, so the highest
     // section stays as low as it can), so the density is even. The aim is 90% of
     // the spreadsheet; when the head count needs more than that, the spread stays even above the goal and a section over 100% is flagged.
@@ -873,7 +873,7 @@ left.forEach(function (e) { avgOf[e.s.id] = e.avg; });
     var P2 = { noseDeck: noseOn, off: off, sec: {} };
     var L = potLimits(list, P2).lim;
     var out = { noseDeck: noseOn, off: off, sec: {} };
-    // Jared 11:07 PM: lots are never mixed, so each section holds one L- only; with exactly one L- saved, Autofill selects it in
+    // 11:07 PM: lots are never mixed, so each section holds one L- only; with exactly one L- saved, Autofill selects it in
     // every usable section and puts the head counts in (0 where the head ran out).
     var single = lots.length === 1 ? lots[0].id : null, k = 0;
     var trFill = trailerOf(opts && opts.trailer);
@@ -1091,7 +1091,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   function fmt(n) { return Number(n).toLocaleString('en-CA'); }
   function newLot(type) { return { head: '', per: '', total: '', last: 'per', type: type || 'Cattle' }; }
   var S;
-  function reset() { S = { type: 'standard', noseWant: true, keepNose: false, useGates: false, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
+  function reset() { S = { type: 'standard', noseWant: true, keepNose: false, useGates: false, shrink: false, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
   reset();
   function isPig(l) { return !!l && l.type === 'Pigs'; }
   function pigs() { return isPig(S.lots[0]); }
@@ -1111,17 +1111,19 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     var pg = pigs();
     return S.lots.map(function (l, i) {
       var head = Number(l.head) > 0 ? Math.round(Number(l.head)) : null, per = Number(l.per) > 0 ? Number(l.per) : null, tot = Number(l.total) > 0 ? Math.round(Number(l.total)) : null;
+      if (S.shrink) { per = per ? per * 0.96 : null; tot = tot ? Math.round(tot * 0.96) : null; }
       return { id: 'calc' + (i + 1), kind: 'livestock', livestockType: l.type, head: head, weight: l.last === 'total' ? (head ? tot : null) : head && per ? Math.round(head * per) : null, weightUnit: 'lb', color: COLORS[i % COLORS.length], _pig: isPig(l), _i: i };
     }).filter(function (o) { return o._pig === pg; });
   }
   function goalHeadNow() {
     var lot = S.lots[0]; if (pigs() || !lot) return null;
-    var per = Number(lot.per); if (!(per > 0)) return null;
+   var per = Number(lot.per); if (!(per > 0)) return null;
+    if (S.shrink) per = per * 0.96;
     return P.sheetGoalHead({ trailer: trailerName(), pot: basePot(), avgLb: per, aimPct: S.goal });
   }
   function applyGoalHead() {
     var n = goalHeadNow(), lot = S.lots[0]; if (n == null || !lot) return false;
-    lot.head = String(n); lot.last = 'per';
+    lot.head = lot.autohead = String(n); lot.last = 'per';
     if (Number(lot.per) > 0) lot.total = String(Math.round(n * Number(lot.per)));
     return true;
   }
@@ -1183,7 +1185,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     });
     S.unplaced = 0;
   }
-  // Jared: no autofill on multi-lot loads (more than one lot on the chart) — the user places each lot by hand.
+  // No autofill on multi-lot loads (more than one lot on the chart) — the user places each lot by hand.
   function isMulti() { return lotList().length > 1; }
   function autoAgain() { if (!isMulti()) { S.auto = true; S.manual = false; } } // multi-lot: keep the hand placement
   function ensurePot() {
@@ -1238,7 +1240,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
         '<label><input type="checkbox" data-opt="standard"' + (S.type === 'standard' ? ' checked' : '') + '> Standard Tri</label>' +
         '<label><input type="checkbox" data-opt="long"' + (S.type === 'long' ? ' checked' : '') + '> 19ft Tri</label>' +
         (pg ? '' : '<label><input type="checkbox" data-opt="nose"' + (S.noseWant ? ' checked' : '') + '> Use nose deck</label>' +
-        '<label><input type="checkbox" data-opt="gates"' + (S.useGates ? ' checked' : '') + '> Use gates</label>') +
+        '<label><input type="checkbox" data-opt="gates"' + (S.useGates ? ' checked' : '') + '> Use gates</label>' +
+        '<label><input type="checkbox" data-opt="shrink"' + (S.shrink ? ' checked' : '') + '> Use 4% shrink</label>') +
       '</div>' +
       '<div class="gllc-lots">' + lotHtml() + '</div>' +
       '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
@@ -1375,6 +1378,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       else if (o === 'long') S.type = 'long';
       else if (o === 'nose') { S.noseWant = t.checked; S.keepNose = t.checked; if (t.checked) delete S.userOff.nt; }
       else if (o === 'gates') S.useGates = t.checked;
+      else if (o === 'shrink') { S.shrink = t.checked; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autoHead) applyGoalHead(); }
       if (!isMulti()) { S.auto = true; S.manual = false; S.pot = null; } draw(); return; // multi-lot: ensurePot re-applies the options to the hand placement
     }
     if (lot && t.getAttribute('data-k') === 'type') { var was = pigs(); S.lots[+lot.getAttribute('data-lot')].type = t.value === 'Pigs' ? 'Pigs' : 'Cattle'; if (was !== pigs()) S.pot = null; autoAgain(); draw(); return; }
@@ -1429,7 +1433,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     if (b.hasAttribute('data-pv-print')) { printIt(); return; }
   });
 
-  // ---------- mobile print preview (Jared: open the PDF first on phones so it can be screenshotted and texted) ----------
+  // ---------- mobile print preview (open the PDF first on phones so it can be screenshotted and texted) ----------
   function isMobile() {
     try { return window.innerWidth <= 768 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; }
   }
@@ -1590,7 +1594,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   }
 
   // ---------- print ----------
-  function printName(id) { // Jared: nose rows just say "Nose"; short loading-order labels
+  function printName(id) { // nose rows just say "Nose"; short loading-order labels
     var N = { nt: 'Nose', nb: 'Nose', bt: 'Doghouse', mt: 'Top', mtf: 'Top Front', mtr: 'Top Rear', mb: 'Bottom', mbf: 'Bottom Front', mbr: 'Bottom Rear', bb: 'Back End' };
     return N[id] || P.secName(id);
   }
@@ -1613,7 +1617,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       var who = parts.map(function (q) { return 'Lot ' + String(q.lsId).replace(/^calc/, ''); }).join(', ');
       return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + (n || '') + '</td></tr>';
     }).join('');
-    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.useGates ? 'Gates used' : 'No gates']).concat([when]).join(' · ');
+    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.useGates ? 'Gates used' : 'No gates', S.shrink ? '4% shrink used' : 'Walk-on weight used']).concat([when]).join(' · ');
     return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>Gingrich Livestock · ' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + '</p></div></div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
