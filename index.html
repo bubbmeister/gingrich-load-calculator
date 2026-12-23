@@ -1383,7 +1383,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     d.warns.forEach(function (w) { msgs.push(w); });
     box.innerHTML = '<h2 class="gllc-h">' + (pigs() ? 'Pig chart' : 'Load chart') + '</h2><p class="gllc-basis">' + esc(d.basis) + '</p>' +
       (msgs.length ? '<p class="gllc-warn">' + msgs.map(esc).join(' ') + '</p>' : '') + '<div class="gllc-wmwrap">' + d.body + wm + '</div>' +
-      '<p class="gllc-note">Estimate only — use your head.</p>';
+      '<p class="gllc-note">Estimate only — use your head.</p>' +
+      '<p class="gllc-note">Percentages are based on a combination of published sq. ft. guidelines, not personal opinion. Heavier cattle can be loaded tighter. This isn’t a tool to tell you HOW to load cattle; it’s a tool to make a diagram. There are no safeties built into this app, so use the one between your ears. Drivers are responsible for the wellbeing of livestock and have the right to say no.</p>';
     var rb = root.querySelector('[data-reset-split]'); if (!!rb !== !!S.manual) { draw(); }
   }
 
