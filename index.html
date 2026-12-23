@@ -102,7 +102,7 @@ body{padding:6px 2px}
 #gllc .gllc-ph h1{margin:0;font-size:20px;color:#1f3d2b}
 #gllc .gllc-ph p{margin:2px 0 0;font-size:13px;color:#444}
 #gllc .gllc-pdia{max-width:720px;margin:0 auto 12px}
-#gllc .gllc-ptabs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#gllc .gllc-ptabs{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
 #gllc .gllc-ptabs h2{font-size:15px;margin:0 0 4px}
 #gllc .gllc-ptabs table{width:100%;border-collapse:collapse;font-size:13px}
 #gllc .gllc-ptabs th,#gllc .gllc-ptabs td{border-bottom:1px solid #bbb;padding:3px 6px;text-align:left}
@@ -1685,13 +1685,15 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     var list = lotList(), d = diagramHtml(list, false), pg = pigs();
     var logo = root.getAttribute('data-logo') || '';
     var when = new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: 'short', day: 'numeric' });
+    var shrunk = function (l) { return Math.round(Math.round(Number(l.total)) * 0.96); }; // walk-on weight less 4%, shown whether or not Use 4% shrink is on
     var lots = S.lots.map(function (l, i) {
       var pig = isPig(l); if (pig !== pg || !(Number(l.head) > 0)) return '';
-      return '<tr><td>' + esc(lotName(i)) + '</td><td class="n">' + fmt(Math.round(Number(l.head))) + '</td>' + (pg ? '' : '<td class="n">' + (Number(l.per) > 0 ? fmt(Math.round(Number(l.per))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(Math.round(Number(l.total))) : '') + '</td>') + '</tr>';
+      return '<tr><td>' + esc(lotName(i)) + '</td><td class="n">' + fmt(Math.round(Number(l.head))) + '</td>' + (pg ? '' : '<td class="n">' + (Number(l.per) > 0 ? fmt(Math.round(Number(l.per))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(Math.round(Number(l.total))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(shrunk(l)) : '') + '</td>') + '</tr>';
     }).join('');
     var used = S.lots.filter(function (l) { return isPig(l) === pg && Number(l.head) > 0; });
     var lotHead = used.reduce(function (t, l) { return t + Math.round(Number(l.head)); }, 0);
     var lotLbs = used.every(function (l) { return Number(l.total) > 0; }) ? used.reduce(function (t, l) { return t + Math.round(Number(l.total)); }, 0) : null; // blank if a lot has no weight
+    var lotShrunk = lotLbs == null ? null : used.reduce(function (t, l) { return t + shrunk(l); }, 0);
     var order = pg ? PIG_PRINT_ORDER : CATTLE_ORDER, total = 0;
     var rows = order.map(function (id) {
       var parts = ((S.pot.sec || {})[id] || []).filter(function (q) { return q && Number(q.head) > 0; }).sort(function (a, b) { return Number(String(a.lsId).replace(/^calc/, '')) - Number(String(b.lsId).replace(/^calc/, '')); }); // same order as the Lots table
@@ -1706,7 +1708,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + ' · <span class="gllc-nowrap">' + esc(when) + '</span></p></div></div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
-      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n">Weight per head (lb)</th><th class="n">Total weight (lb)</th>') + '</tr></thead><tbody>' + lots + '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + fmt(lotHead) + '</b></td>' + (pg ? '' : '<td></td><td class="n"><b>' + (lotLbs == null ? '' : fmt(lotLbs)) + '</b></td>') + '</tr></tfoot></table></div>' : '') +
+      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n gllc-nowrap">Weight per<br>head (lb)</th><th class="n gllc-nowrap">Walk-on<br>weight (lb)</th><th class="n gllc-nowrap">Shrunk 4%<br>weight (lb)</th>') + '</tr></thead><tbody>' + lots + '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + fmt(lotHead) + '</b></td>' + (pg ? '' : '<td></td><td class="n"><b>' + (lotLbs == null ? '' : fmt(lotLbs)) + '</b></td><td class="n"><b>' + (lotShrunk == null ? '' : fmt(lotShrunk)) + '</b></td>') + '</tr></tfoot></table></div>' : '') +
       '<div><h2>Head per compartment</h2>' + (rows ? '<table><thead><tr><th>Compartment</th><th>Lots</th><th class="n">Head</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td><b>Total</b></td><td></td><td class="n"><b>' + total + '</b></td></tr></tfoot></table>' : '<p>No head on the chart.</p>') + '</div></div>' +
       '<div class="gllc-sign"><div><span>Driver / Shipper signature</span><i></i></div><div class="gllc-sign-date"><span>Date</span><i></i></div></div>' +
       '<p class="gllc-pfoot">Autofill is suggestion only. Your trailer may differ. Don\'t be dumb.</p>';
