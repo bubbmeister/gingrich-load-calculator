@@ -1094,7 +1094,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   function fmt(n) { return Number(n).toLocaleString('en-CA'); }
   function newLot(type) { return { head: '', per: '', total: '', last: 'per', type: type || 'Cattle' }; }
   var S;
-  function reset() { S = { type: 'standard', noseWant: true, keepNose: false, useGates: false, shrink: false, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
+  function reset() { S = { type: 'standard', noseWant: true, keepNose: false, useGates: false, topGate: false, bottomGate: false, shrink: false, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
   reset();
  function lotName(i) { var l = S.lots[i], n = l && l.name ? String(l.name).trim() : ''; return 'Lot ' + (n || (i + 1)); }
   function setLotName(row, t) {
@@ -1113,6 +1113,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   }
   function basePot() {
     var b = { noseDeck: S.noseWant, useGates: !!S.useGates && !pigs(), mixPairs: S.mixPairs.slice(), off: Object.assign({}, S.userOff), sec: {} };
+    if (!pigs() && S.topGate !== S.bottomGate) b.gates = S.topGate ? { mt: [50, 50] } : { mb: [50, 50] };
     if (pigs()) { b.species = 'pigs'; b.off = {}; }
     return b;
   }
@@ -1203,7 +1204,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       if (!S.wasMulti && !S.manual) S.pot = null; // just became multi-lot from an auto-filled chart: start empty
       S.wasMulti = true; S.unplaced = 0;
       var b = basePot();
-      S.pot = P.cleanPot(Object.assign({}, S.pot || b, { noseDeck: b.noseDeck, useGates: b.useGates, mixPairs: b.mixPairs, off: b.off, species: b.species, sec: (S.pot && S.pot.sec) || {} }), list);
+      S.pot = P.cleanPot(Object.assign({}, S.pot || b, { noseDeck: b.noseDeck, useGates: b.useGates, gates: b.gates, mixPairs: b.mixPairs, off: b.off, species: b.species, sec: (S.pot && S.pot.sec) || {} }), list);
       if (!S.pot.sec) S.pot.sec = {};
       return;
     }
@@ -1249,7 +1250,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
         '<label><input type="checkbox" data-opt="standard"' + (S.type === 'standard' ? ' checked' : '') + '> Standard Tri</label>' +
         '<label><input type="checkbox" data-opt="long"' + (S.type === 'long' ? ' checked' : '') + '> 19ft Tri</label>' +
         (pg ? '' : '<label><input type="checkbox" data-opt="nose"' + (S.noseWant ? ' checked' : '') + '> Use nose deck</label>' +
-        '<label><input type="checkbox" data-opt="gates"' + (S.useGates ? ' checked' : '') + '> Use gates</label>' +
+        '<label><input type="checkbox" data-opt="topgate"' + (S.topGate ? ' checked' : '') + '> Use top gate</label>' +
+        '<label><input type="checkbox" data-opt="bottomgate"' + (S.bottomGate ? ' checked' : '') + '> Use bottom gate</label>' +
         '<label><input type="checkbox" data-opt="shrink"' + (S.shrink ? ' checked' : '') + '> Use 4% shrink</label>') +
       '</div>' +
       '<div class="gllc-lots">' + lotHtml() + '</div>' +
@@ -1265,7 +1267,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   }
   function secIds() {
     if (pigs()) return PIG_IDS;
-    var sp = S.useGates ? ['mt', 'mb'] : [], out = [];
+    var sp = [], out = []; if (S.topGate) sp.push('mt'); if (S.bottomGate) sp.push('mb');
     ['nt', 'nb', 'mt', 'mb', 'bt', 'bb'].forEach(function (id) { if (sp.indexOf(id) >= 0) out.push(id + 'f', id + 'r'); else out.push(id); });
     return out;
   }
@@ -1330,8 +1332,8 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
         cell('p1', 'pg-r2 pg-c1') + cell('p2', 'pg-r2 pg-c2') + cell('p3', 'pg-r2 pg-c3') + cell('p4', 'pg-r2 pg-c4') + cell('p5', 'pg-r3 pg-c1') + cell('p6', 'pg-r3 pg-c2') + cell('p7', 'pg-r3 pg-c3') + cell('p8', 'pg-r3 pg-c4') + cell('p9', 'pg-r4 pg-c2') + cell('p10', 'pg-r4 pg-c3') +
         '<div class="gllc-wheels gllc-pigdb-wheels" aria-hidden="true"><i></i><i></i><i></i></div></div></div>';
     } else {
-      var g = S.useGates && splitOn();
-      var mid = g ? '<div class="gllc-sec mid"><div class="gllc-grow">' + cells.mtf + cells.mtr + '</div><div class="gllc-grow belly">' + cells.mbf + cells.mbr + '</div></div>' : '<div class="gllc-sec mid">' + cells.mt + cells.mb + '</div>';
+      var g = S.topGate || S.bottomGate;
+      var mid = g ? '<div class="gllc-sec mid"><div class="gllc-grow">' + (S.topGate ? cells.mtf + cells.mtr : cells.mt) + '</div><div class="gllc-grow belly">' + (S.bottomGate ? cells.mbf + cells.mbr : cells.mb) + '</div></div>' : '<div class="gllc-sec mid">' + cells.mt + cells.mb + '</div>';
       body = '<div class="gllc-pot"><div class="gllc-labels"><div>Nose</div><div>Centre</div><div>Back</div></div><div class="gllc-body' + (g ? ' has-gates' : '') + '"><div class="gllc-sec nose">' + cells.nt + cells.nb + '</div>' + mid +
         '<div class="gllc-sec back">' + cells.bt + cells.bb + wheels + '</div></div></div>';
     }
@@ -1341,7 +1343,6 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       : 'Load ' + fmt(L.total) + ' lb · limits for ' + (L.heavy ? fmt(L.heavyLb) + ' lb and over' : 'under ' + fmt(L.heavyLb) + ' lb') + (S.pot.noseDeck === false ? ' · nose deck not used' : '');
     return { body: body, basis: basis, over: over, warns: chk.warns || [] };
   }
-  function splitOn() { var p = S.pot || {}; return !!(p.sec && (p.sec.mtf || p.sec.mtr || p.sec.mbf || p.sec.mbr)) || !!S.useGates; }
   function drawMap() {
     ensurePot();
     var list = lotList(), box = root.querySelector('#gllc-map'); if (!box) return;
@@ -1393,7 +1394,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       if (o === 'standard') S.type = 'standard';
       else if (o === 'long') S.type = 'long';
       else if (o === 'nose') { S.noseWant = t.checked; S.keepNose = t.checked; if (t.checked) delete S.userOff.nt; }
-      else if (o === 'gates') S.useGates = t.checked;
+      else if (o === 'topgate' || o === 'bottomgate') { S[o === 'topgate' ? 'topGate' : 'bottomGate'] = t.checked; S.useGates = S.topGate || S.bottomGate; }
       else if (o === 'shrink') { S.shrink = t.checked; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autoHead) applyGoalHead(); }
       if (!isMulti()) { S.auto = true; S.manual = false; S.pot = null; } draw(); return; // multi-lot: ensurePot re-applies the options to the hand placement
     }
@@ -1667,7 +1668,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
       var who = parts.map(function (q) { return lotName(Number(String(q.lsId).replace(/^calc/, '')) - 1); }).join(', ');
       return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + (n || '') + '</td></tr>';
     }).join('');
-    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.useGates ? 'Gates used' : 'No gates', S.shrink ? '4% shrink used' : 'Walk-on weight used']).concat([when]).join(' · ');
+    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and bottom gates used' : S.topGate ? 'Top gate used' : S.bottomGate ? 'Bottom gate used' : 'No gates', S.shrink ? '4% shrink used' : 'Walk-on weight used']).concat([when]).join(' · ');
     return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + '</p></div></div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
