@@ -1038,7 +1038,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   // Real deck lengths in feet, then the working adjustment: the nose decks count 10% less floor and the back end 7% more.
   // Everything (percent shown, suggested head, autofill, the 100% check) uses the adjusted feet.
   var REAL_FEET = { standard: { nt: 10, nb: 10, mt: 26, mb: 26, bt: 12, bb: 16 }, long: { nt: 10, nb: 10, mt: 23, mb: 23, bt: 15, bb: 19 } };
-  var FEET_ADJUST = { nt: 0.90, nb: 0.90, bb: 1.07 };
+  var FEET_ADJUST = { nt: 0.95, nb: 0.90, bb: 1.08 };
   function adjustedFeet(real) { var o = {}; Object.keys(real).forEach(function (id) { o[id] = real[id] * (FEET_ADJUST[id] || 1); }); return o; }
   var FEET = { standard: adjustedFeet(REAL_FEET.standard), long: adjustedFeet(REAL_FEET.long) };
   P.setDensityData({ trailers: [Object.assign({ name: 'Standard' }, FEET.standard), Object.assign({ name: 'Long' }, FEET.long)], cattle: SEED_CATTLE });
@@ -1069,7 +1069,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   function isPig(l) { return !!l && l.type === 'Pigs'; }
   function pigs() { return isPig(S.lots[0]); }
   function trailerName() { return S.type === 'long' ? 'Long' : 'Standard'; }
-  function typeLabel() { return S.type === 'long' ? "19' TRI/QUAD" : "15' TRI"; }
+  function typeLabel() { return S.type === 'long' ? "19' TRI/QUAD" : "16' TRI"; }
   function relink(l) {
     var h = Number(l.head) > 0 ? Math.round(Number(l.head)) : 0;
     if (l.last === 'total') l.per = h && Number(l.total) > 0 ? String(Math.round(Number(l.total) / h)) : '';
@@ -1232,7 +1232,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     root.innerHTML = '<div class="gllc-card gllc-screen">' +
       '<div class="gllc-title"><h2 class="gllc-h">Load calculator</h2><select data-opt="species" aria-label="Type of livestock"><option' + (pg ? '' : ' selected') + '>Cattle</option><option' + (pg ? ' selected' : '') + '>Pigs</option></select></div>' +
       '<div class="gllc-opts" role="group" aria-label="Trailer options">' +
-        '<label><input type="checkbox" data-opt="standard"' + (S.type === 'standard' ? ' checked' : '') + '> 15\' TRI</label>' +
+        '<label><input type="checkbox" data-opt="standard"' + (S.type === 'standard' ? ' checked' : '') + '> 16\' TRI</label>' +
         '<label><input type="checkbox" data-opt="long"' + (S.type === 'long' ? ' checked' : '') + '> 19\' TRI/QUAD</label>' +
         (pg ? '' : '<label><input type="checkbox" data-opt="topgate"' + (S.topGate ? ' checked' : '') + '> Split Top</label>' +
         '<label><input type="checkbox" data-opt="bottomgate"' + (S.bottomGate ? ' checked' : '') + '> Split Belly</label>' +
