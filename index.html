@@ -1115,11 +1115,11 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   // the 37th to the back end. Other totals keep the same proportions. Sections not in use get none.
   var STRAW_SHARE = { standard: { nb: 3, nt: 3, mt: 11, mb: 9, bt: 4, bb: 6.5 }, long: { nb: 3, nt: 3, mt: 10, mb: 8, bt: 5, bb: 7.5 } };
   var STRAW_MIN = { nb: 3, nt: 3, bt: 3, bb: 5 }; // never fewer than this: nose decks 3, doghouse 3, back end 5
-  var STRAW_DOG_OVER = 28, STRAW_DOG_MIN = 4;     // over 28 bales the doghouse gets at least 4
+  var STRAW_DOG_OVER = 25, STRAW_DOG_MIN = 4;     // over 25 bales the doghouse gets at least 4
   var STRAW_LIGHT = 25;                           // under this many bales the nose is set to 2 bottom + 3 top
   var STRAW_LIGHT_NOSE = { nb: 2, nt: 3 };
   var STRAW_VERY_LIGHT = 20;                      // under this there isn't enough to hold the minimums: use these proportions
-  var STRAW_VERY_LIGHT_SHARE = { nb: 2, nt: 3, mt: 4, mb: 3, bt: 3, bb: 5 };
+  var STRAW_VERY_LIGHT_SHARE = { nb: 2, nt: 2, mt: 5, mb: 4, bt: 3, bb: 4 };
   function clampStraw(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 36; return Math.max(0, Math.min(99, Math.round(n))); }
   function strawBales() { // { section id: whole bales for the full section }, always adding up to S.straw
     var out = {}, left = S.straw; if (pigs()) return out;
@@ -1386,7 +1386,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     box.innerHTML = '<p class="gllc-basis">' + esc(d.basis) + '</p>' +
       (msgs.length ? '<p class="gllc-warn">' + msgs.map(esc).join(' ') + '</p>' : '') + '<div class="gllc-wmwrap">' + d.body + wm + '</div>' +
       '<p class="gllc-note">Estimate only — use your head.</p>' +
-      '<p class="gllc-note">Percentages are based on a combination of published sq. ft. guidelines, not personal opinion. Heavy cattle can be loaded tighter. Using shrunk weights on Heavy cattle yields better results. This isn’t a tool to tell you HOW to load cattle; it’s a tool to make a diagram. There are no safeties built into this app, so use the one between your ears. Drivers are responsible for the wellbeing of livestock and have the right to say no.</p>';
+      '<p class="gllc-note">Percentages are based on a combination of published sq. ft. guidelines, not personal opinion. Heavy cattle can be loaded tighter. Using shrunk weights on feeder cattle yields better results. This isn’t a tool to tell you HOW to load cattle; it’s a tool to make a diagram. There are no safeties built into this app, so use the one between your ears. Drivers are responsible for the wellbeing of livestock and have the right to say no. Straw numbers are a vague suggestion, when in doubt add more. doghouse is assumed 3/4, gates assumed to be Wilson split, roughly 46/54, for eby use 50/50. Decking >800lbs not recommended, Rubbing unacceptable. </p>';
     var rb = root.querySelector('[data-reset-split]'); if (!!rb !== !!S.manual) { draw(); }
   }
 
