@@ -1064,7 +1064,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   function fmt(n) { return Number(n).toLocaleString('en-CA'); }
   function newLot(type) { return { head: '', per: '', total: '', last: 'per', type: type || 'Cattle' }; }
   var S;
-  function reset() { S = { type: 'standard', useGates: false, topGate: false, bottomGate: false, shrink: false, shrinkPct: 4, straw: 36, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
+  function reset() { S = { type: 'standard', useGates: false, topGate: false, bottomGate: false, shrink: false, shrinkPct: 4, straw:0, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
   reset();
  function lotName(i) { var l = S.lots[i], n = l && l.name ? String(l.name).trim() : ''; return 'Lot ' + (n || (i + 1)); }
   function setLotName(row, t) {
@@ -1121,7 +1121,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   var STRAW_LIGHT_NOSE = { nb: 2, nt: 3 };
   var STRAW_VERY_LIGHT = 20;                      // under this there isn't enough to hold the minimums: use these proportions
   var STRAW_VERY_LIGHT_SHARE = { nb: 2, nt: 2, mt: 5, mb: 4, bt: 3, bb: 4 };
-  function clampStraw(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 36; return Math.max(0, Math.min(99, Math.round(n))); }
+  function clampStraw(v) { var n = Math.round(Number(v)); if (v === '' || !isFinite(n) || n <= 0) return 0; return Math.max(21, Math.min(99, n)); }
   function strawBales() { // { section id: whole bales for the full section }, always adding up to S.straw
     var out = {}, left = S.straw; if (pigs()) return out;
     var shares = S.straw < STRAW_VERY_LIGHT ? STRAW_VERY_LIGHT_SHARE : STRAW_SHARE[S.type];
@@ -1376,7 +1376,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       : 'Load ' + fmt(L.total) + ' lb' + (S.pot.noseDeck === false ? ' · nose deck not used' : '');
     return { body: body, basis: basis, over: over, warns: chk.warns || [] };
   }
-  function drawMap() {
+    function drawMap() {
     ensurePot();
     var list = lotList(), box = root.querySelector('#gllc-map'); if (!box) return;
     var d = diagramHtml(list, true);
@@ -1387,7 +1387,9 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     box.innerHTML = '<p class="gllc-basis">' + esc(d.basis) + '</p>' +
       (msgs.length ? '<p class="gllc-warn">' + msgs.map(esc).join(' ') + '</p>' : '') + '<div class="gllc-wmwrap">' + d.body + wm + '</div>' +
       '<p class="gllc-note">Estimate only — use your head.</p>' +
-      '<p class="gllc-note">Percentages are based on a combination of published sq. ft. guidelines, not personal opinion. Heavy cattle can be loaded tighter. Using shrunk weights on feeder cattle yields better results. This isn’t a tool to tell you HOW to load cattle; it’s a tool to make a diagram. There are no safeties built into this app, so use the one between your ears. Drivers are responsible for the wellbeing of livestock and have the right to say no. Straw numbers are a vague suggestion, when in doubt add more, 30+ when nose deck in. doghouse is assumed 3/4, gates assumed to be Wilson split, roughly 46/54, for eby use 50/50. Decking >800lbs not recommended, Rubbing unacceptable. </p>';
+      '<details><summary aria-label="Show notes" style="cursor:pointer"></summary>' +
+      '<p class="gllc-note">Percentages are based on a combination of published sq. ft. guidelines, not personal opinion. Heavy cattle can be loaded tighter. Using shrunk weights on feeder cattle yields better results. This isn’t a tool to tell you HOW to load cattle; it’s a tool to make a diagram. There are no safeties built into this app, so use the one between your ears. Drivers are responsible for the wellbeing of livestock and have the right to say no. Straw numbers are a vague suggestion, when in doubt add more, 30+ when nose deck in. doghouse is assumed 3/4, gates assumed to be Wilson split, roughly 46/54, for eby use 50/50. Decking >800lbs not recommended, Rubbing unacceptable. </p>' +
+      '</details>';
     var rb = root.querySelector('[data-reset-split]'); if (!!rb !== !!S.manual) { draw(); }
   }
 
