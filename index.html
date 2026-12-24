@@ -1122,6 +1122,13 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   var STRAW_VERY_LIGHT = 20;                      // under this there isn't enough to hold the minimums: use these proportions
   var STRAW_VERY_LIGHT_SHARE = { nb: 2, nt: 2, mt: 5, mb: 4, bt: 3, bb: 4 };
   function clampStraw(v) { var n = Math.round(Number(v)); if (v === '' || !isFinite(n) || n <= 0) return 0; return Math.max(21, Math.min(99, n)); }
+  var STRAW_NOSE_TOP_MIN = 25; // fewest bales when the top nose is in use (0 still means no straw)
+  function enforceStraw() {
+    var used = !pigs() && !isOff('nt'); // not marked Do not use, head or no head
+    if (used && S.straw > 0 && S.straw < STRAW_NOSE_TOP_MIN) S.straw = STRAW_NOSE_TOP_MIN;
+    var box = root.querySelector('[data-opt="straw"]');
+    if (box && box !== document.activeElement) box.value = S.straw;
+  }
   function strawBales() { // { section id: whole bales for the full section }, always adding up to S.straw
     var out = {}, left = S.straw; if (pigs()) return out;
     var shares = S.straw < STRAW_VERY_LIGHT ? STRAW_VERY_LIGHT_SHARE : STRAW_SHARE[S.type];
@@ -1378,6 +1385,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   }
     function drawMap() {
     ensurePot();
+    enforceStraw();
     var list = lotList(), box = root.querySelector('#gllc-map'); if (!box) return;
     var d = diagramHtml(list, true);
     var msgs = [], wmSrc = root.getAttribute('data-logo') || '';
@@ -1456,8 +1464,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var t = e.target, lot = t.closest('[data-lot]');
     if (t.hasAttribute('data-opt')) {
       var o = t.getAttribute('data-opt');
-      if (o === 'straw') { S.straw = clampStraw(t.value); t.value = S.straw; drawMap(); return; } // straw never touches the head split
-      if (o === 'species') { S.lots.forEach(function (l) { l.type = t.value === 'Pigs' ? 'Pigs' : 'Cattle'; }); S.pot = null; } // one type for the whole load
+      if (o === 'straw') { S.straw = clampStraw(t.value); drawMap(); t.value = S.straw; return; }
       else if (o === 'standard') S.type = 'standard';
       else if (o === 'long') S.type = 'long';
       else if (o === 'topgate' || o === 'bottomgate') { S[o === 'topgate' ? 'topGate' : 'bottomGate'] = t.checked; S.useGates = S.topGate || S.bottomGate; }
