@@ -22,6 +22,12 @@ body{padding:6px 2px}
 #gllc .gllc-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px}
 #gllc .gllc-title .gllc-h{margin:0}
 #gllc .gllc-title select{width:auto;font-weight:700}
+/* straw: bales box beside the livestock dropdown, bale count in the corner of each section */
+#gllc .gllc-straw{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;color:var(--sub)}
+#gllc .gllc-straw input[type=number]{width:58px}
+#gllc .gllc-bale{position:absolute;right:5px;bottom:3px;display:inline-flex;align-items:center;gap:3px;font-size:.7rem;font-weight:700;line-height:1;color:var(--sub);pointer-events:none}
+#gllc .gllc-bale svg{display:block;width:15px;height:11px}
+#gllc .gllc-cell.has-bale{position:relative;padding-bottom:17px}
 #gllc .gllc-from{display:inline-flex;align-items:center;gap:10px}
 #gllc .gllc-from select{width:auto;font-weight:700}
 #gllc .gllc-from input[type=number]{width:64px}
@@ -97,7 +103,7 @@ body{padding:6px 2px}
 #gllc .gllc-pigdb .gllc-pigdb-wheels i{width:max(26px,7.4cqw);height:max(26px,7.4cqw);border-width:max(6px,1.8cqw)}
 #gllc .gllc-pigdb .gllc-name{white-space:normal;overflow:visible;text-overflow:clip;text-transform:none;font-size:.75rem;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center}
 #gllc .gllc-pigdb .gllc-wt{font-size:.7rem;line-height:1.2}
-@media (max-width:520px){#gllc .gllc-card{padding:10px}#gllc .gllc-opts{gap:2px 12px;padding:4px 8px}#gllc .gllc-cell{padding:3px}#gllc .gllc-off{font-size:.68rem}#gllc .gllc-wt{font-size:.75rem}}
+@media (max-width:520px){#gllc .gllc-card{padding:10px}#gllc .gllc-title{column-gap:8px}#gllc .gllc-title .gllc-h{font-size:1.15rem}#gllc .gllc-straw{gap:4px;font-size:.8rem}#gllc .gllc-straw input[type=number]{width:42px;padding:5px 6px}#gllc .gllc-opts{gap:2px 12px;padding:4px 8px}#gllc .gllc-cell{padding:3px}#gllc .gllc-off{font-size:.68rem}#gllc .gllc-wt{font-size:.75rem}}
 /* print page */
 #gllc .gllc-print{display:none}
 #gllc .gllc-ph{display:flex;align-items:center;gap:18px;border-bottom:2px solid #1f3d2b;padding-bottom:8px;margin-bottom:10px}
@@ -1058,7 +1064,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   function fmt(n) { return Number(n).toLocaleString('en-CA'); }
   function newLot(type) { return { head: '', per: '', total: '', last: 'per', type: type || 'Cattle' }; }
   var S;
-  function reset() { S = { type: 'standard', useGates: false, topGate: false, bottomGate: false, shrink: false, shrinkPct: 4, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
+  function reset() { S = { type: 'standard', useGates: false, topGate: false, bottomGate: false, shrink: false, shrinkPct: 4, straw: 36, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
   reset();
  function lotName(i) { var l = S.lots[i], n = l && l.name ? String(l.name).trim() : ''; return 'Lot ' + (n || (i + 1)); }
   function setLotName(row, t) {
@@ -1103,6 +1109,45 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   }
   function clampShrink(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 4; return Math.max(0, Math.min(20, Math.round(n * 10) / 10)); }
 function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps keepPart()
+  // ---------- straw ----------
+  // Bales per section for a 36-37 bale load. 36 gives 3+3+11+9+4+6 on the 16' and 3+3+10+8+5+7 on the 19'; the .5 sends
+  // the 37th to the back end. Other totals keep the same proportions. Sections not in use get none.
+  var STRAW_SHARE = { standard: { nb: 3, nt: 3, mt: 11, mb: 9, bt: 4, bb: 6.5 }, long: { nb: 3, nt: 3, mt: 10, mb: 8, bt: 5, bb: 7.5 } };
+  var STRAW_MIN = { nb: 3, nt: 3, bt: 3, bb: 5 }; // never fewer than this: nose decks 3, doghouse 3, back end 5
+  var STRAW_LIGHT = 25;                           // under this many bales the nose is set to 2 bottom + 3 top
+  var STRAW_LIGHT_NOSE = { nb: 2, nt: 3 };
+  var STRAW_VERY_LIGHT = 20;                      // under this there isn't enough to hold the minimums: use these proportions
+  var STRAW_VERY_LIGHT_SHARE = { nb: 2, nt: 3, mt: 4, mb: 3, bt: 3, bb: 5 };
+  function clampStraw(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 36; return Math.max(0, Math.min(99, Math.round(n))); }
+  function strawBales() { // { section id: whole bales }, always adding up to S.straw
+    var out = {}, left = S.straw; if (pigs()) return out;
+    var shares = S.straw < STRAW_VERY_LIGHT ? STRAW_VERY_LIGHT_SHARE : STRAW_SHARE[S.type];
+    var use = Object.keys(shares).map(function (id) {
+      var ids = secIds().filter(function (k) { return k === id || k === id + 'f' || k === id + 'r'; }).filter(function (k) { return !isOff(k) && !isOff(id); });
+      var whole = secIds().indexOf(id) >= 0 ? 1 : 2; // a split section has a front and a rear half
+      return { id: id, ids: ids, w: shares[id] * ids.length / whole };
+    }).filter(function (o) { return o.w > 0; });
+    if (!use.length) return out;
+    function sum(list) { return list.reduce(function (t, o) { return t + o.w; }, 0); }
+    if (S.straw >= STRAW_VERY_LIGHT) {
+      if (S.straw < STRAW_LIGHT && use.some(function (o) { return !STRAW_LIGHT_NOSE[o.id]; })) use = use.filter(function (o) { return !pin(o, STRAW_LIGHT_NOSE[o.id]); });
+      for (var again = true; again;) { // holding one section at its minimum leaves less for the rest, so check them again
+        var all = sum(use), have = left, low = use.filter(function (o) { return have * o.w / all < (STRAW_MIN[o.id] || 0); });
+        again = low.length > 0 && low.length < use.length;
+        if (again) { low.forEach(function (o) { pin(o, STRAW_MIN[o.id]); }); use = use.filter(function (o) { return low.indexOf(o) < 0; }); }
+      }
+    }
+    function pin(o, n) { if (!n) return false; o.n = n; left -= n; put(o); return true; }
+    var tot = sum(use), spare = left;
+    use.forEach(function (o) { var x = left * o.w / tot; o.n = Math.floor(x + 1e-9); o.r = x - o.n; spare -= o.n; });
+    use.slice().sort(function (a, b) { return b.r - a.r; }).forEach(function (o) { if (spare > 0) { o.n++; spare--; } });
+    use.forEach(put);
+    function put(o) { o.ids.forEach(function (k, i) { out[k] = i ? Math.floor(o.n / 2) : o.ids.length > 1 ? Math.ceil(o.n / 2) : o.n; }); }
+    return out;
+  }
+  function baleHtml(n) {
+    return '<div class="gllc-bale" role="img" aria-label="' + n + (n === 1 ? ' bale' : ' bales') + ' of straw"><svg viewBox="0 0 15 11" aria-hidden="true"><rect x=".5" y=".5" width="14" height="10" rx="1.5" fill="#e9c659" stroke="#8a6a14"/><path d="M5 .5v10M10 .5v10" stroke="#8a6a14" fill="none"/></svg>' + n + '</div>';
+  }
   function clampGoal(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 90; return Math.max(1, Math.min(100, Math.round(n))); }
   // ---------- fill (same call the Hub Load chart makes, Balanced mode, no saved loads) ----------
   function fill() {
@@ -1230,7 +1275,8 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   function draw() {
     var pg = pigs();
     root.innerHTML = '<div class="gllc-card gllc-screen">' +
-      '<div class="gllc-title"><h2 class="gllc-h">Load calculator</h2><select data-opt="species" aria-label="Type of livestock"><option' + (pg ? '' : ' selected') + '>Cattle</option><option' + (pg ? ' selected' : '') + '>Pigs</option></select></div>' +
+      '<div class="gllc-title"><h2 class="gllc-h">Load calculator</h2><select data-opt="species" aria-label="Type of livestock"><option' + (pg ? '' : ' selected') + '>Cattle</option><option' + (pg ? ' selected' : '') + '>Pigs</option></select>' +
+        (pg ? '' : '<label class="gllc-straw">Straw <input type="number" inputmode="numeric" data-opt="straw" min="0" max="99" step="1" value="' + S.straw + '" aria-label="Straw: number of bales"></label>') + '</div>' +
       '<div class="gllc-opts" role="group" aria-label="Trailer options">' +
         '<label><input type="checkbox" data-opt="standard"' + (S.type === 'standard' ? ' checked' : '') + '> 16\' TRI</label>' +
         '<label><input type="checkbox" data-opt="long"' + (S.type === 'long' ? ' checked' : '') + '> 19\' TRI/QUAD</label>' +
@@ -1257,7 +1303,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     return out;
   }
   function isOff(id) { var pot = S.pot || {}; if (pigs()) return false; if (id === 'nt' && pot.noseDeck === false) return true; return !!(pot.off && pot.off[id]); }
-  function cellHtml(id, extra, list, chk, interactive) {
+  function cellHtml(id, extra, list, chk, interactive, bales) {
     var pot = S.pot, parts = (pot.sec[id] || []).filter(function (q) { return q && q.lsId; }), c = chk.sec[id] || { head: 0, lbs: 0 };
     var off = isOff(id), byId = {}; list.forEach(function (s) { byId[s.id] = s; });
     var first = parts[0] && byId[parts[0].lsId], col = first ? first.color : '';
@@ -1294,7 +1340,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     if (!pigs() && c.head > 0 && c.lbs > 0) pct = pctOf(id, parts, byId);
     var over = pct != null && pct > 100;
     var wt = c.head && !pigs() ? '<div class="gllc-wt">≈' + fmt(c.lbs) + ' lb' + (pct != null ? ' <span class="gllc-pct' + (over ? ' is-over' : '') + '">' + pct + '%</span>' : '') + '</div>' : (pigs() && c.limit != null && interactive ? '' : '');
-    return { html: '<div class="gllc-cell' + (extra ? ' ' + extra : '') + (off ? ' is-off' : '') + (c.over || c.unused ? ' is-over' : '') + (over ? ' is-dens-over' : '') + '" data-sec="' + id + '"' + style + '><div class="gllc-name">' + esc(P.secName(id)) + '</div>' + inner + wt + '</div>', over: over };
+    return { html: '<div class="gllc-cell' + (extra ? ' ' + extra : '') + (bales > 0 ? ' has-bale' : '') + (off ? ' is-off' : '') + (c.over || c.unused ? ' is-over' : '') + (over ? ' is-dens-over' : '') + '" data-sec="' + id + '"' + style + '><div class="gllc-name">' + esc(P.secName(id)) + '</div>' + inner + wt + (bales > 0 ? baleHtml(bales) : '') + '</div>', over: over };
   }
   function feetOf(id) {
     var f = FEET[S.type], base = /^(mt|mb|bt)[fr]$/.test(id) ? id.slice(0, 2) : id;
@@ -1307,8 +1353,8 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     return any ? Math.round(used / ft * 100) : null;
   }
   function diagramHtml(list, interactive) {
-    var chk = P.potCheck(list, S.pot), over = [], cells = {};
-    secIds().forEach(function (id) { var c = cellHtml(id, '', list, chk, interactive); cells[id] = c.html; if (c.over) over.push(P.secName(id)); });
+    var chk = P.potCheck(list, S.pot), over = [], cells = {}, bales = interactive ? strawBales() : {}; // bales show on the screen only, not on the printout
+    secIds().forEach(function (id) { var c = cellHtml(id, '', list, chk, interactive, bales[id]); cells[id] = c.html; if (c.over) over.push(P.secName(id)); });
     var wheels = '<div class="gllc-wheels" aria-hidden="true"><i></i><i></i><i></i></div>';
     var body;
     if (pigs()) {
@@ -1398,12 +1444,14 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var t = e.target, lot = t.closest('[data-lot]');
     if (lot && t.getAttribute('data-k') === 'name') { setLotName(lot, t); return; }
     if (lot && t.getAttribute('data-k')) { lotEdit(lot, t); autoAgain(); drawMap(); return; }
+    if (t.getAttribute('data-opt') === 'straw') { if (t.value !== '') { S.straw = clampStraw(t.value); drawMap(); } return; }
     if (t.hasAttribute('data-sec-head')) { applyCell(t.getAttribute('data-sec-head')); manualNote(); liveMap(); }
   });
   root.addEventListener('change', function (e) {
     var t = e.target, lot = t.closest('[data-lot]');
     if (t.hasAttribute('data-opt')) {
       var o = t.getAttribute('data-opt');
+      if (o === 'straw') { S.straw = clampStraw(t.value); t.value = S.straw; drawMap(); return; } // straw never touches the head split
       if (o === 'species') { S.lots.forEach(function (l) { l.type = t.value === 'Pigs' ? 'Pigs' : 'Cattle'; }); S.pot = null; } // one type for the whole load
       else if (o === 'standard') S.type = 'standard';
       else if (o === 'long') S.type = 'long';
