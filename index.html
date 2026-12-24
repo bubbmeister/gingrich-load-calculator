@@ -1366,6 +1366,21 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     return out;
   }
   function applyCell(id) { if (!S.pot) S.pot = basePot(); if (!S.pot.sec) S.pot.sec = {}; var ps = readCell(id); if (ps.length) S.pot.sec[id] = ps; else delete S.pot.sec[id]; setManual(); }
+  // Picking a lot in a pen fills in its head when they fit. Percent is the whole pen, with any other lots already in it.
+  var FILL_WHOLE_UNDER = 100; // none of the lot is on the map yet: add it all if the pen stays under this %
+  var FILL_REST_UNDER = 110;  // some of the lot is already on the map: add what is left if the pen stays under this %
+  function headToAdd(id, lsId) {
+    var list = lotList(), byId = {}, placed = 0, sec = (S.pot && S.pot.sec) || {}; list.forEach(function (s) { byId[s.id] = s; });
+    secIds().forEach(function (k) { (sec[k] || []).forEach(function (q) { if (q && q.lsId === lsId) placed += Number(q.head) || 0; }); });
+    var rest = byId[lsId] ? (Number(byId[lsId].head) || 0) - placed : 0; if (!(rest > 0)) return null;
+    var parts = (sec[id] || []).filter(function (q) { return q && Number(q.head) > 0; }).concat([{ lsId: lsId, head: rest }]), pct;
+    if (pigs()) pct = parts.reduce(function (t, q) { return t + Number(q.head); }, 0) / LIVE_RULES.pigs.max[PIG_IDS.indexOf(id)] * 100;
+    else {
+      if (parts.some(function (q) { var m = byId[q.lsId] && P.livestockMath(byId[q.lsId]); return !(m && m.avgLbs > 0); })) return null; // a lot with no weight: can't tell if it fits
+      pct = pctOf(id, parts, byId);
+    }
+    return pct != null && pct < (placed ? FILL_REST_UNDER : FILL_WHOLE_UNDER) ? rest : null;
+  }
   // Tab / Shift+Tab in a lot box cycles only the lot boxes: lot number, # of head, per head, total, next lot, back to the first.
   // Esc leaves the cycle (to the buttons under the lots), so the rest of the page can still be reached from the keyboard.
   var LOT_BOXES = '[data-lot] input[data-k]';
@@ -1413,11 +1428,15 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     }
     if (t.hasAttribute('data-sec-off')) { var id = t.getAttribute('data-sec-off'); if (t.checked) S.userOff[id] = true; else delete S.userOff[id]; if (S.pot) S.pot.off = Object.assign({}, S.userOff); autoAgain(); drawMap(); return; }
     if (t.hasAttribute('data-sec-head')) { applyCell(t.getAttribute('data-sec-head')); drawMapKeep(t); return; }
-    if (t.hasAttribute('data-sec-lot')) { applyCell(t.getAttribute('data-sec-lot')); drawMap(); return; }
+    if (t.hasAttribute('data-sec-lot')) {
+      var lid = t.getAttribute('data-sec-lot'), pt = +t.getAttribute('data-part'), hb = t.parentNode.querySelector('[data-sec-head]');
+      if (hb && hb.value === '' && S.pot && S.pot.sec && S.pot.sec[lid] && S.pot.sec[lid][pt]) { S.pot.sec[lid][pt] = { lsId: t.value, head: headToAdd(lid, t.value) }; setManual(); drawMap(); return; } // no head typed yet
+      applyCell(lid); drawMap(); return;
+    }
     if (t.hasAttribute('data-sec-new')) {
       var sid = t.getAttribute('data-sec-new'); if (!t.value) return;
       if (!S.pot) S.pot = basePot(); if (!S.pot.sec) S.pot.sec = {};
-      S.pot.sec[sid] = (S.pot.sec[sid] || []).concat([{ lsId: t.value, head: null }]); setManual(); drawMap(); return;
+      S.pot.sec[sid] = (S.pot.sec[sid] || []).concat([{ lsId: t.value, head: headToAdd(sid, t.value) }]); setManual(); drawMap(); return;
     }
   });
   function liveMap() { // update weights and percentages without touching the box being typed in
