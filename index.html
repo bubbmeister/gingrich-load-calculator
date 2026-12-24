@@ -215,7 +215,7 @@ function canMixLots(a, b, pairs) {
     return (pairs || []).some(function (pair) { return (pair[0] < pair[1] ? pair[0] + '|' + pair[1] : pair[1] + '|' + pair[0]) === k; });
   }
 var COLORS = ['#C44B00', '#1565C0', '#C62828', '#00838F', '#6A1B9A', '#2E7D32', '#A85F00', '#AD1457', '#0D47A1', '#4A7C23', '#5D4037', '#0277BD', '#BF360C', '#37474F', '#4527A0', '#D84315', '#00695C', '#4A148C', '#8E4B10', '#1A237E'];
-var PASTURE_WALK_PCT = 4, KG_TO_LB = 2.20462, HEAVY_LB = 60000;
+var PASTURE_WALK_PCT = 4, KG_TO_LB = 2.20462;
 var POT_SECTIONS = [
     { id: 'nt', name: 'Nose top', col: 'nose' }, { id: 'nb', name: 'Nose bottom', col: 'nose' },
     { id: 'mt', name: 'Centre top', col: 'mid' }, { id: 'mb', name: 'Centre bottom', col: 'mid' },
@@ -335,13 +335,11 @@ secIdsOf(out).forEach(function (id) {
     return out;
   }
 function totalLbs(list) { var t = 0; (list || []).filter(isLivestock).forEach(function (s) { var m = livestockMath(s); if (m.lbs) t += m.lbs; }); return t; }
-var DEFAULT_LOAD_RULES = { heavyLb: 60000,
-    heavy: { nose: 5250, noseOnly: 6250, centreTop: null, centreBottom: null, doghouse: 8500, backEnd: 11800 },
-    light: { nose: 4750, noseOnly: 6000, centreTop: null, centreBottom: null, doghouse: 7500, backEnd: 10500 },
-    // 3.9 #130 (Dec 4 2026 12:34-12:37 AM): auto-fill rules for cattle. Nose top skipped when the average is over
-    // noseTopMaxAvg lb a head; centre decks under centreMinLb each take head from the doghouse, then the back end; when the nose
-    // deck is used the nose top gets at least noseMinTop head and the nose bottom at least noseMinBottom.
-    auto: { noseTopMaxAvg: 850, centreMinLb: 16500, noseMinTop: 6, noseMinBottom: 7, savedBias: 50 }, // 3.12 #162: 0 = rules only, 50 = current blend, 100 = heavily saved charts
+// Cattle fill goes by floor space (animal density) and saved loads. There are no section weight limits.
+var DEFAULT_LOAD_RULES = {
+    // Nose top skipped when the average is over noseTopMaxAvg lb a head; when the nose deck is used the nose top gets at least
+    // noseMinTop head and the nose bottom at least noseMinBottom.
+    auto: { noseTopMaxAvg: 850, noseMinTop: 6, noseMinBottom: 7, savedBias: 50 }, // savedBias: 0 = rules only, 100 = heavily saved charts
     // 3.9 #131 (Dec 4 2026 12:39-12:47 AM): the pig chart. Head count only. max = most head per section 1..10 (a full load is
     // their sum, 195); a short load takes 1 head per section in takeOrder, round after round; an over-full load adds 1 per section
     // in takeOrder reversed; with noseSkip on, the noseSections are passed over on every odd round (1st, 3rd, ...).
@@ -350,15 +348,14 @@ var LOAD_RULES = DEFAULT_LOAD_RULES;
 function ruleNum(v, d) { return v === null ? null : (v != null && v !== '' && isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Number(v)) : d); }
 function setLoadRules(r) {
     if (!r || typeof r !== 'object') { LOAD_RULES = DEFAULT_LOAD_RULES; return LOAD_RULES; }
-    var band = function (b, d) { b = b || {}; return { nose: ruleNum(b.nose, d.nose), noseOnly: ruleNum(b.noseOnly, d.noseOnly), centreTop: ruleNum(b.centreTop, d.centreTop), centreBottom: ruleNum(b.centreBottom, d.centreBottom), doghouse: ruleNum(b.doghouse, d.doghouse), backEnd: ruleNum(b.backEnd, d.backEnd) }; };
-    LOAD_RULES = { heavyLb: ruleNum(r.heavyLb, DEFAULT_LOAD_RULES.heavyLb) || DEFAULT_LOAD_RULES.heavyLb, heavy: band(r.heavy, DEFAULT_LOAD_RULES.heavy), light: band(r.light, DEFAULT_LOAD_RULES.light),
+    LOAD_RULES = {
       auto: autoRules(r.auto), pigs: pigRulesOf(r.pigs) };
     return LOAD_RULES;
   }
 function autoRules(a) {
     var d = DEFAULT_LOAD_RULES.auto; a = a || {};
     var bias = ruleNum(a.savedBias, d.savedBias); if (bias == null) bias = d.savedBias; if (bias < 0) bias = 0; if (bias > 100) bias = 100;
-    return { noseTopMaxAvg: ruleNum(a.noseTopMaxAvg, d.noseTopMaxAvg), centreMinLb: ruleNum(a.centreMinLb, d.centreMinLb), noseMinTop: ruleNum(a.noseMinTop, d.noseMinTop), noseMinBottom: ruleNum(a.noseMinBottom, d.noseMinBottom), savedBias: bias };
+    return { noseTopMaxAvg: ruleNum(a.noseTopMaxAvg, d.noseTopMaxAvg), noseMinTop: ruleNum(a.noseMinTop, d.noseMinTop), noseMinBottom: ruleNum(a.noseMinBottom, d.noseMinBottom), savedBias: bias };
   }
 function isOrder(o, n) { if (!Array.isArray(o) || o.length !== n) return false; var seen = {}; return o.every(function (x) { x = Number(x); if (!(x >= 1 && x <= n) || Math.round(x) !== x || seen[x]) return false; seen[x] = 1; return true; }); }
 function pigRulesOf(g) {
@@ -367,38 +364,32 @@ function pigRulesOf(g) {
     var nose = Array.isArray(g.noseSections) && g.noseSections.every(function (x) { return Number(x) >= 1 && Number(x) <= 10; }) ? g.noseSections.map(Number) : d.noseSections.slice();
     return { max: max, takeOrder: isOrder(g.takeOrder, 10) ? g.takeOrder.map(Number) : d.takeOrder.slice(), noseSkip: g.noseSkip == null ? d.noseSkip : !!g.noseSkip, noseSections: nose };
   }
-function potLimits(list, pot) {
-    var R = LOAD_RULES, heavy = totalLbs(list) >= R.heavyLb, nose = (pot || {}).noseDeck !== false, B = heavy ? R.heavy : R.light;
-    return { heavy: heavy, heavyLb: R.heavyLb, total: totalLbs(list), lim: {
-      nt: nose ? B.nose : 0,
-      nb: nose ? B.nose : B.noseOnly,
-      mt: B.centreTop, mb: B.centreBottom,
-      bt: B.doghouse,
-      bb: B.backEnd } };
+// Most head of this weight that fit on a section's floor at 100% (null = no density number)
+function floorCap(id, avgLb, tr, pot) {
+    var d = cattlePerFoot(avgLb), f = secFeetOf(id, tr, pot);
+    return d > 0 && f > 0 ? Math.floor(f * d + 1e-9) : null;
   }
 function headInPot(pot, id) { var n = 0; secIdsOf(pot).forEach(function (k) { ((pot && pot.sec && pot.sec[k]) || []).forEach(function (p) { if ((p.lsId === id || String(p.lsId || '').slice(0, id.length + 1) === id + '~') && p.head) n += Number(p.head) || 0; }); }); return n; }
 function potCheck(list, pot) {
     list = rowLots(list, pot); // 3.41.2 #708
     pot = cleanPot(pot, list);
     if (isPigs(pot)) return pigCheck(list, pot);
-    var L = potLimits(list, pot), by = {}, warns = [], sec = {};
+    var by = {}, warns = [], sec = {};
     (list || []).filter(isLivestock).forEach(function (s, i) { by[s.id] = { s: s, m: livestockMath(s), label: lsLabel(s, i) }; });
     secIdsOf(pot).forEach(function (id) {
       var parts = pot.sec[id] || [], lbs = 0, head = 0, unknown = false;
       parts.forEach(function (p) { var e = by[p.lsId]; head += Number(p.head) || 0; if (e && e.m.avgLbs) lbs += (Number(p.head) || 0) * e.m.avgLbs; else if (p.head) unknown = true; });
-      // 3.43 #772 (chat, Dec 16 2026 10:57 AM): a section is no longer flagged for its weight over the lb limit; only over 100% of the
-      // Animal Density Data.xlsx floor space flags it (densOver, the "Over 100%" warning). The lb limits stay in the Load chart rules.
-      var lim = L.lim[id], over = false;
+      // Only over 100% of the floor space flags a section, never its weight.
       var unused = (pot.off[id]) && head > 0;
-      sec[id] = { lbs: Math.round(lbs), head: head, limit: lim, over: over, unknown: unknown, off: !!pot.off[id], unused: unused };
+      sec[id] = { lbs: Math.round(lbs), head: head, limit: null, over: false, unknown: unknown, off: !!pot.off[id], unused: unused };
       if (unused) warns.push(secName(id) + ' is marked ' + (id === 'nt' && !pot.noseDeck ? 'not used (nose deck off)' : 'Do not use') + ' but has ' + head + ' head in it.');
-      if (unknown) warns.push(secName(id) + ': enter the weight and # of head on its livestock entry to check the limit.');
+      if (unknown) warns.push(secName(id) + ': enter the weight and # of head on its livestock entry to check the floor space.');
     });
 
     var noseLbs = sec.nt.lbs + sec.nb.lbs; // nose top + nose bottom
     if (noseLbs > 10000) warns.push('Heavy drives: ' + noseLbs.toLocaleString('en-CA') + ' lb in the nose.');
     lotWarns(list, pot, warns);
-    return { limits: L, sec: sec, warns: warns };
+    return { limits: { total: totalLbs(list) }, sec: sec, warns: warns };
   }
 function lotWarns(list, pot, warns) {
     (list || []).filter(isLivestock).forEach(function (s, i) {
@@ -520,20 +511,17 @@ function sheetSavedBlend(list, pot, opts) {
     var base = sheetAutofill(list, pot, opts); if (!base) return null;
     var lots = (list || []).filter(function (s) { return isLivestock(s) && s.id && Number(s.head) > 0; }), s = lots[0];
     var avg = livestockMath(s).avgLbs, total = Number(s.head), out = base.pot, off = out.off || {};
-    var L = potLimits(list, { noseDeck: out.noseDeck, off: off, sec: {} }).lim || {};
     var ids = DENSITY_SECS.filter(function (id) { return out.sec[id] && out.sec[id][0] && out.sec[id][0].lsId === s.id; });
     var notes = [], n = 0;
     if (REAL_LOADS.length && !opts.noLearn) {
       n = learnBlend(out, ids, total, 'cattle', avg, function (c) {
-        var spill = 0, cap = function (id) { return L[id] ? Math.floor((L[id] + 1e-9) / avg) : null; };
+        var spill = 0; // the saved loads steer; anything over 100% of the floor is moved afterwards (enforceGravityAndBalance)
         ids.forEach(function (id) {
-          if (off[id]) { spill += c[id]; c[id] = 0; return; }
-          var m = cap(id); if (m != null && c[id] > m) { spill += c[id] - m; c[id] = m; }
+          if (off[id]) { spill += c[id]; c[id] = 0; }
         });
         var cs = ['mb', 'mt'].filter(function (id) { return c[id] != null && !off[id]; });
         if (spill && !cs.length) return null; // nowhere for the extra head: keep the spreadsheet chart
         for (var q = 0; spill > 0; q++) { c[cs[q % cs.length]]++; spill--; }
-        if (cs.some(function (id) { var m = cap(id); return m != null && c[id] > m; })) return null;
         return c;
       });
       if (n) notes.push('Spreadsheet fill moved toward ' + n + ' saved load' + (n === 1 ? '' : 's') + ' like this one.');
@@ -868,7 +856,7 @@ function potAutofillRules(list, pot, opts, mode) {
     var lots = (list || []).filter(function (s) { return isLivestock(s) && s.id && Number(s.head) > 0; });
     if (!lots.length) return { error: 'Add a livestock entry with its # of head first.' };
     var missing = lots.filter(function (s) { return !livestockMath(s).avgLbs; });
-    if (missing.length) return { error: 'Enter the weight and # of head on every livestock entry first (the limits are in pounds).' };
+    if (missing.length) return { error: 'Enter the weight and # of head on every livestock entry first (the floor space goes by weight a head).' };
     var A = LOAD_RULES.auto || DEFAULT_LOAD_RULES.auto, notes = [];
     var left = lots.map(function (s, i) {
       return { s, n: Number(s.head), avg: livestockMath(s).avgLbs, i };
@@ -883,28 +871,17 @@ left.forEach(function (e) { avgOf[e.s.id] = e.avg; });
       noseOn = false; off.nt = true;
       notes.push('Nose top not used: the average is about ' + fmtNum(Math.round(avgAll)) + ' lb a head, over ' + fmtNum(A.noseTopMaxAvg) + ' lb.');
     }
-    var P2 = { noseDeck: noseOn, off: off, sec: {} };
-    var L = potLimits(list, P2).lim;
     var out = { noseDeck: noseOn, off: off, sec: {} };
     // 11:07 PM: lots are never mixed, so each section holds one L- only; with exactly one L- saved, Autofill selects it in
     // every usable section and puts the head counts in (0 where the head ran out).
     var single = lots.length === 1 ? lots[0].id : null, k = 0;
     var trFill = trailerOf(opts && opts.trailer);
-    var floorCapOf = function (id, avgLb) {
-      var d = cattlePerFoot(avgLb);
-      if (d && d > 0) return Math.max(1, Math.floor(secFeetOf(id, trFill, out) * d + 1e-9));
-      return null;
-    };
     (single ? ['nt', 'nb', 'bt', 'bb'] : ['nb', 'bb', 'mb', 'nt', 'bt']).forEach(function (id) {
       if (off[id]) return;
-      if (id !== 'mb' && !L[id]) return;
       while (k < left.length && !left[k].n) k++;
       if (k >= left.length) { if (single) out.sec[id] = [{ lsId: single, head: 0 }]; return; }
-      var e = left[k], cap = L[id] ? Math.floor((L[id] + 1e-9) / e.avg) : e.n;
-      if (id === 'mb') {
-        var fc = floorCapOf('mb', e.avg);
-        if (fc != null) cap = Math.min(cap, fc);
-      }
+      var e = left[k], cap = floorCap(id, e.avg, trFill, out);
+      if (cap == null) cap = e.n;
       var n = Math.min(e.n, cap);
       if (noseOn && id === 'nt' && A.noseMinTop) n = Math.min(e.n, Math.max(n, A.noseMinTop)); // #130 (5)
       if (noseOn && id === 'nb' && A.noseMinBottom) n = Math.min(e.n, Math.max(n, A.noseMinBottom));
@@ -916,29 +893,22 @@ left.forEach(function (e) { avgOf[e.s.id] = e.avg; });
     if (rest.length === 1 || (!rest.length && single)) {
       var e1 = rest[0] || left[0], r = rest.length ? e1.n : 0;
       var nB = useT && useB ? Math.ceil(r / 2) : useB ? r : 0, nT = useT ? r - nB : 0;
-      // 3.8 #121: a centre deck with a limit in the Load chart rules takes no more than it allows (the rest is reported as not placed)
-      var capC = function (id, n) { return L[id] ? Math.min(n, Math.floor((L[id] + 1e-9) / e1.avg)) : n; };
-      if (L.mt || L.mb) { nB = capC('mb', nB); nT = useT ? capC('mt', r - nB) : 0; if (useB && nB + nT < r) nB = capC('mb', r - nT); }
       if (useB) out.sec.mb = [{ lsId: e1.s.id, head: nB }];
       if (useT) out.sec.mt = [{ lsId: e1.s.id, head: nT }];
       e1.n -= nB + nT;
     } else if (rest.length > 1) {
       // two or more lots left: one lot per centre deck (bottom first); anything else is reported as not placed
       var decks = (useB ? ['mb'] : []).concat(useT ? ['mt'] : []);
-      decks.forEach(function (id, q) { var e2 = rest[q]; if (!e2) return; var n2 = L[id] ? Math.min(e2.n, Math.floor((L[id] + 1e-9) / e2.avg)) : e2.n; out.sec[id] = [{ lsId: e2.s.id, head: n2 }]; e2.n -= n2; });
+      decks.forEach(function (id, q) { var e2 = rest[q]; if (!e2) return; var n2 = e2.n; out.sec[id] = [{ lsId: e2.s.id, head: n2 }]; e2.n -= n2; });
     }
-    var moved = centreTopUp(out, L, A, avgOf);
-    if (moved.bt) notes.push(moved.bt + ' head moved from the doghouse to the centre deck' + (moved.bt === 1 ? '' : 's') + ' (under ' + fmtNum(A.centreMinLb) + ' lb).');
-    if (moved.bb) notes.push(moved.bb + ' head moved from the back end to the centre decks (under ' + fmtNum(A.centreMinLb) + ' lb).');
     var unplaced = left.reduce(function (t, e) { return t + e.n; }, 0), learned = 0;
     // 3.10 #132: nudge toward the real loads like this one (one lot, everything placed); the rules stay in charge (see learnBlend)
     if (lots.length === 1 && !unplaced && REAL_LOADS.length && !opts.noLearn) {
       var ls1 = lots[0].id, av1 = avgOf[ls1], ids1 = SEC_IDS.filter(function (id) { return out.sec[id] && out.sec[id][0] && out.sec[id][0].lsId === ls1; });
       var n1 = learnBlend(out, ids1, allHead, 'cattle', av1, function (c) {
-        var spill = 0, cap = function (id) { return L[id] ? Math.floor((L[id] + 1e-9) / av1) : null; };
+        var spill = 0;
         ids1.forEach(function (id) {
-          if (off[id] || (id === 'nt' && !noseOn)) { spill += c[id]; c[id] = 0; return; }
-          var m = cap(id); if (m != null && c[id] > m) { spill += c[id] - m; c[id] = m; }
+          if (off[id] || (id === 'nt' && !noseOn)) { spill += c[id]; c[id] = 0; }
         });
         if (noseOn && c.nt != null && c.nb != null) { // the nose minimums (#130 (5)) win
           [['nt', A.noseMinTop], ['nb', A.noseMinBottom]].forEach(function (q) { if (!q[1] || c[q[0]] >= q[1]) return; var need = q[1] - c[q[0]];
@@ -947,37 +917,13 @@ left.forEach(function (e) { avgOf[e.s.id] = e.avg; });
         var cs = ['mb', 'mt'].filter(function (id) { return c[id] != null && !off[id]; });
         if (spill && !cs.length) return null; // nowhere for the extra head: keep the rules' chart
         for (var q2 = 0; spill > 0; q2++) { c[cs[q2 % cs.length]]++; spill--; }
-        if (cs.some(function (id) { var m = cap(id); return m != null && c[id] > m; })) return null; // a centre deck would go over its limit
         return c;
       });
       learned = n1;
-      if (n1) notes.push(mode === 'saved' ? 'Followed ' + n1 + ' saved load' + (n1 === 1 ? '' : 's') + ' like this one; the hard limits still apply.' : 'Nudged toward ' + n1 + ' real load' + (n1 === 1 ? '' : 's') + ' like this one (saved real load charts); the rules still apply.');
+      if (n1) notes.push(mode === 'saved' ? 'Followed ' + n1 + ' saved load' + (n1 === 1 ? '' : 's') + ' like this one; the floor space still applies.' : 'Nudged toward ' + n1 + ' real load' + (n1 === 1 ? '' : 's') + ' like this one (saved real load charts); the rules still apply.');
     }
     if (mode === 'saved' && !learned) notes.push('No saved load is close to this one yet (same type of stock, within 12% of the weight and 20% of the head), so the rules filled the chart.');
     return { pot: out, unplaced: unplaced, notes: notes };
-  }
-function centreTopUp(out, L, A, avgOf) {
-    var moved = { bt: 0, bb: 0 }, lim = A.centreMinLb;
-    if (!lim) return moved;
-    var decks = ['mt', 'mb'].filter(function (id) { return out.sec[id] && out.sec[id][0]; });
-    if (!decks.length) return moved;
-    var wt = function (id) { var p = out.sec[id][0]; return (Number(p.head) || 0) * (avgOf[p.lsId] || 0); };
-    var under = function (id) { return wt(id) < lim - 0.5; };
-    var takes = function (id, ls) { var p = out.sec[id][0]; return p.lsId === ls && (!L[id] || wt(id) + (avgOf[ls] || 0) <= L[id] + 0.5); };
-    var pull = function (src) {
-      var sp = out.sec[src] && out.sec[src][0]; if (!sp) return;
-      while (sp.head > 0 && decks.every(under)) {
-        var to = decks.filter(function (id) { return takes(id, sp.lsId); }).sort(function (a, b) { return wt(a) - wt(b) || (a === 'mb' ? -1 : 1); })[0];
-        if (!to) return;
-        sp.head--; out.sec[to][0].head++; moved[src]++;
-      }
-    };
-    if (decks.every(under)) { pull('bt'); if (decks.every(under)) pull('bb'); }
-    if (decks.length === 2 && under('mt') && !under('mb')) { // (4) only the top is under: just 1 head from the doghouse
-      var d1 = out.sec.bt && out.sec.bt[0];
-      if (d1 && d1.head > 0 && takes('mt', d1.lsId)) { d1.head--; out.sec.mt[0].head++; moved.bt++; }
-    }
-    return moved;
   }
 var REAL_LOADS = [];
 function setRealLoads(list, canAll) { if (canAll != null) REAL_CAN_ALL = !!canAll; REAL_LOADS = Array.isArray(list) ? list.filter(function (c) { return c && !c.removed && c.sections; }) : []; return REAL_LOADS.length; }
@@ -1077,7 +1023,7 @@ var REAL_CAN_ALL = false;
       if (t.value === '' && was !== '') { t.value = was; if (typed) { fire(t, 'input'); fire(t, 'change'); } }
     }, true);
   })();
-return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: POT_SECTIONS,enforceGravityAndBalance: enforceGravityAndBalance,cleanGates: cleanGates,splitDecks: splitDecks,secIdsOf: secIdsOf,secFeetOf: secFeetOf,GATE_OF: GATE_OF,isLivestock: isLivestock,livestockMath: livestockMath,lsLabel: lsLabel,cleanPot: cleanPot,rowLots: rowLots,headInPot: headInPot,potLimits: potLimits,potCheck: potCheck,pigCounts: pigCounts,isPigs: isPigs,PIG_IDS: PIG_IDS,DEFAULT_LOAD_RULES: DEFAULT_LOAD_RULES,setLoadRules: setLoadRules,potAutofill: potAutofill,aimPctOf: aimPctOf,sheetGoalHead: sheetGoalHead,setDensityData: setDensityData,cattlePerFoot: cattlePerFoot,setRealLoads: setRealLoads,similarReal: similarReal,totalLbs: totalLbs,secName: secName,blendWeight: blendWeight,savedBiasOf: savedBiasOf,isFatAvg: isFatAvg,get TRAILER() { return TRAILER; },get TWIDTH() { return TWIDTH; },COLORS: COLORS,trailerLimits: function () { return { noseFt: NOSE_FT, maxSkids: MAX_SKIDS, stackHigh: MAX_STACK, trailerFeet: TRAILER, widthFt: TWIDTH }; },walkPctOf: walkPctOf};
+return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: POT_SECTIONS,enforceGravityAndBalance: enforceGravityAndBalance,cleanGates: cleanGates,splitDecks: splitDecks,secIdsOf: secIdsOf,secFeetOf: secFeetOf,GATE_OF: GATE_OF,isLivestock: isLivestock,livestockMath: livestockMath,lsLabel: lsLabel,cleanPot: cleanPot,rowLots: rowLots,headInPot: headInPot,potCheck: potCheck,pigCounts: pigCounts,isPigs: isPigs,PIG_IDS: PIG_IDS,DEFAULT_LOAD_RULES: DEFAULT_LOAD_RULES,setLoadRules: setLoadRules,potAutofill: potAutofill,aimPctOf: aimPctOf,sheetGoalHead: sheetGoalHead,setDensityData: setDensityData,cattlePerFoot: cattlePerFoot,setRealLoads: setRealLoads,similarReal: similarReal,totalLbs: totalLbs,secName: secName,blendWeight: blendWeight,savedBiasOf: savedBiasOf,isFatAvg: isFatAvg,get TRAILER() { return TRAILER; },get TWIDTH() { return TWIDTH; },COLORS: COLORS,trailerLimits: function () { return { noseFt: NOSE_FT, maxSkids: MAX_SKIDS, stackHigh: MAX_STACK, trailerFeet: TRAILER, widthFt: TWIDTH }; },walkPctOf: walkPctOf};
 })();
 </script>
 <script>
@@ -1092,7 +1038,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   // Read-only snapshot of the Hub's saved real load charts (loadcharts/list, Dec 22 2026) and Load chart rules (settings/load-chart-rules).
   // Used only to steer the Balanced fill, exactly as the Hub Load chart does. Nothing is shown, saved or stored.
   var SAVED_LOADS = [{"species":"cattle","sections":{"nt":7,"nb":7,"mt":20,"mb":21,"bt":10,"bb":13},"total":78,"avgLb":745,"trailerType":"standard"},{"species":"cattle","sections":{"nt":0,"nb":6,"mt":19,"mb":19,"bt":8,"bb":11},"total":63,"avgLb":985,"trailerType":"standard"},{"species":"cattle","sections":{"nt":0,"nb":4,"mt":14,"mb":14,"bt":2,"bb":8},"total":42,"avgLb":1700,"trailerType":"standard"},{"species":"pigs","sections":{"p1":15,"p2":19,"p3":21,"p4":20,"p5":15,"p6":19,"p7":21,"p8":25,"p9":19,"p10":21},"total":195,"avgLb":null,"trailerType":"standard"},{"species":"pigs","sections":{"p1":15,"p2":21,"p3":23,"p4":21,"p5":15,"p6":20,"p7":22,"p8":26,"p9":20,"p10":22},"total":205,"avgLb":null,"trailerType":"standard"},{"species":"pigs","sections":{"p1":15,"p2":18,"p3":20,"p4":19,"p5":15,"p6":17,"p7":19,"p8":24,"p9":18,"p10":20},"total":185,"avgLb":null,"trailerType":"standard"},{"species":"pigs","sections":{"p1":14,"p2":16,"p3":18,"p4":17,"p5":14,"p6":15,"p7":17,"p8":22,"p9":15,"p10":17},"total":165,"avgLb":null,"trailerType":"standard"},{"species":"cattle","sections":{"nt":8,"nb":8,"mt":28,"mb":29,"bt":14,"bb":18},"total":105,"avgLb":590,"trailerType":"standard"},{"species":"cattle","sections":{"nt":9,"nb":9,"mt":26,"mb":27,"bt":12,"bb":17},"total":100,"avgLb":585,"trailerType":"standard"},{"species":"cattle","sections":{"nt":7,"nb":7,"mt":20,"mb":20,"bt":9,"bb":12},"total":75,"avgLb":781,"trailerType":"standard"}];
-  var LIVE_RULES = {"heavyLb":60000,"light":{"nose":5500,"noseOnly":6000,"centreTop":null,"centreBottom":null,"doghouse":7500,"backEnd":10500},"heavy":{"nose":5500,"noseOnly":6800,"centreTop":null,"centreBottom":null,"doghouse":8500,"backEnd":11800},"auto":{"noseTopMaxAvg":800,"centreMinLb":16500,"noseMinTop":6,"noseMinBottom":6,"savedBias":100},"pigs":{"max":[15,19,21,20,15,19,21,25,19,21],"takeOrder":[6,7,9,10,8,5,1,4,3,2],"noseSkip":true,"noseSections":[1,5]}};
+  var LIVE_RULES = {"auto":{"noseTopMaxAvg":800,"noseMinTop":6,"noseMinBottom":6,"savedBias":100},"pigs":{"max":[15,19,21,20,15,19,21,25,19,21],"takeOrder":[6,7,9,10,8,5,1,4,3,2],"noseSkip":true,"noseSections":[1,5]}};
   if (P.setLoadRules) P.setLoadRules(LIVE_RULES);
   function pickSaved() { if (P.setRealLoads) P.setRealLoads(SAVED_LOADS.filter(function (c) { return (c.trailerType === 'long' ? 'long' : 'standard') === S.type; })); }
   var COLORS = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a', '#e8741a', '#00838f', '#5d4037', '#37474f'];
@@ -1372,7 +1318,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     function cell(id, cls) { return cells[id].replace('class="gllc-cell', 'class="gllc-cell ' + cls); }
     var L = chk.limits;
     var basis = pigs() ? 'Load ' + fmt(L.total) + ' head · a full load is ' + fmt(L.full) + ' head · pigs go by head count'
-      : 'Load ' + fmt(L.total) + ' lb · limits for ' + (L.heavy ? fmt(L.heavyLb) + ' lb and over' : 'under ' + fmt(L.heavyLb) + ' lb') + (S.pot.noseDeck === false ? ' · nose deck not used' : '');
+      : 'Load ' + fmt(L.total) + ' lb' + (S.pot.noseDeck === false ? ' · nose deck not used' : '');
     return { body: body, basis: basis, over: over, warns: chk.warns || [] };
   }
   function drawMap() {
