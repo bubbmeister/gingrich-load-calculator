@@ -1081,7 +1081,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
     if (l.last === 'total') l.per = h && Number(l.total) > 0 ? String(Math.round(Number(l.total) / h)) : '';
     else l.total = h && Number(l.per) > 0 ? String(Math.round(h * Number(l.per))) : '';
   }
-  var GATE_SPLIT = [47.5, 52.5]; // % of the section's floor in front of the gate and behind it (must add up to 100)
+  var GATE_SPLIT = [46, 54]; // % of the section's floor in front of the gate and behind it (must add up to 100)
   function basePot() {
     var b = { noseDeck: !S.userOff.nt, useGates: !!S.useGates && !pigs(), mixPairs: S.mixPairs.slice(), off: Object.assign({}, S.userOff), sec: {} };
     if (!pigs() && (S.topGate || S.bottomGate)) { b.gates = {}; if (S.topGate) b.gates.mt = GATE_SPLIT.slice(); if (S.bottomGate) b.gates.mb = GATE_SPLIT.slice(); }
