@@ -1,0 +1,1738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex">
+<title>Gingrich Livestock Load Calculator</title>
+<!-- Gingrich Livestock Load Calculator: standalone, self-contained (no network calls, no storage). Hosted for the gingrichlivestock.com Carrd iframe embed. -->
+<style>
+html,body{margin:0;padding:0;background:transparent}
+body{padding:6px 2px}
+</style>
+<style id="gllc-css">
+#gllc{--g:#1f3d2b;--o:#e8741a;--line:#d3d9dd;--page:#f6f5f1;--sub:#5b6660;--ink:#1d2420;box-sizing:border-box;max-width:1200px;margin:0 auto;padding:4px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.4;color:var(--ink);text-align:left}
+#gllc *,#gllc *::before,#gllc *::after{box-sizing:border-box}
+#gllc .gllc-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#gllc .gllc-h{margin:0 0 8px;font-size:1.25rem;font-weight:800;color:var(--ink)}
+#gllc .gllc-opts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
+#gllc .gllc-opts label{display:inline-flex;align-items:center;gap:7px;font-weight:700;min-height:40px;cursor:pointer;white-space:nowrap}
+#gllc input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#1a73e8;flex:0 0 auto}
+#gllc .gllc-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px}
+#gllc .gllc-title .gllc-h{margin:0}
+#gllc .gllc-title select{width:auto;font-weight:700}
+#gllc .gllc-from{display:inline-flex;align-items:center;gap:10px}
+#gllc .gllc-from select{width:auto;font-weight:700}
+#gllc .gllc-from input[type=number]{width:64px}
+#gllc .gllc-lots{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+#gllc .gllc-lot{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.8rem,1fr));gap:6px 8px;align-items:end;padding:7px 10px 10px;border-radius:10px;background:var(--page);border:1px solid var(--line);border-left:6px solid #2e7d32}
+#gllc .gllc-lot-head{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+#gllc .gllc-lot-head button{margin-left:auto}
+#gllc .gllc-field{display:flex;flex-direction:column;gap:2px;margin:0;min-width:0}
+#gllc .gllc-field>span{font-size:.78rem;font-weight:600;color:var(--ink)}
+#gllc input[type=number],#gllc select{width:100%;min-width:0;min-height:36px;padding:5px 8px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #9aa5ad;border-radius:9px}
+#gllc .gllc-mix{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.8rem;padding-top:4px;border-top:1px dashed var(--line)}
+#gllc .gllc-mix label{display:inline-flex;align-items:center;gap:4px;font-weight:600;cursor:pointer}
+#gllc .gllc-mix i{display:inline-block;width:10px;height:10px;border-radius:50%}
+#gllc .gllc-muted{color:var(--sub);font-size:.8rem}
+#gllc .gllc-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#gllc .gllc-btn{font:inherit;font-size:.9rem;font-weight:700;min-height:38px;padding:6px 14px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);cursor:pointer}
+#gllc .gllc-btn:hover{background:#eef3ef}
+#gllc .gllc-btns .gllc-btn[data-print]{background:var(--g);border-color:var(--g);color:#fff}
+#gllc .gllc-btns .gllc-btn[data-print]:hover,#gllc .gllc-btns .gllc-btn[data-print]:focus-visible{background:#162d1f;border-color:#162d1f;color:#fff}
+/* faded logo watermark over the interactive trailer diagram only (never in the print sheet) */
+#gllc .gllc-wmwrap{position:relative}
+#gllc .gllc-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:3}
+#gllc .gllc-wm img{display:block;width:62%;max-width:62%;max-height:92%;height:auto;object-fit:contain;opacity:.13;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#gllc .gllc-small{min-height:30px;padding:2px 10px;font-size:.8rem}
+#gllc .gllc-link{font:inherit;font-size:.85rem;background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;padding:4px 6px}
+#gllc .gllc-basis{margin:0 0 6px;color:var(--sub);font-size:.88rem}
+#gllc .gllc-warn{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:#fdecea;border:1px solid #c62828;color:#7f1414;font-weight:600;font-size:.85rem}
+#gllc .gllc-note{margin:6px 0 0;color:var(--sub);font-size:.8rem;text-align:center}
+/* join the two cards into one */
+#gllc .gllc-screen{margin-bottom:0;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:none}
+#gllc .gllc-map{border-top:0;border-radius:0 0 14px 14px}
+/* trailer diagram */
+#gllc .gllc-pot{position:relative;margin:4px 0 0;container-type:inline-size}
+#gllc .gllc-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;padding-bottom:max(26px,7cqw)}
+#gllc .gllc-body.has-gates{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+#gllc .gllc-sec{position:relative;min-width:0;display:grid;grid-template-rows:1fr 1fr;gap:5px;padding:5px 4px;background:#e9edf0;border:3px solid #5d666c}
+#gllc .gllc-sec.nose{border-right:0;border-radius:26px 0 0 8px}
+#gllc .gllc-sec.mid{border-radius:0 0 26px 26px;border-bottom-width:5px}
+#gllc .gllc-sec.back{border-left:0;border-radius:0 8px 8px 0}
+#gllc .gllc-grow{display:flex;gap:4px;min-width:0}
+#gllc .gllc-grow>.gllc-cell{flex:1 1 0}
+#gllc .gllc-grow>.gllc-cell+.gllc-cell{border-left-style:dashed}
+#gllc .gllc-cell{min-width:0;border:2px solid #b9c2c8;border-radius:10px;background:#fff;padding:4px;display:flex;flex-direction:column;gap:4px}
+#gllc .gllc-cell.is-off{opacity:.7;background:repeating-linear-gradient(135deg,#fff 0 8px,#f1f1ee 8px 16px)}
+#gllc .gllc-cell.is-over,#gllc .gllc-cell.is-dens-over{box-shadow:0 0 0 3px #c62828}
+#gllc .gllc-name{font-size:min(.75rem,2.7cqw);font-weight:800;text-transform:uppercase;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gllc .gllc-cell input[type=number]{min-height:38px;text-align:left}
+#gllc .gllc-part{display:flex;flex-direction:column;gap:3px;padding-left:3px}
+#gllc .gllc-part select{font-size:13px;min-height:30px;padding:2px 4px}
+#gllc .gllc-off{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600}
+#gllc .gllc-off input{width:16px;height:16px}
+#gllc .gllc-wt{font-size:.9rem;font-weight:700;text-align:center;color:var(--ink);white-space:normal}
+#gllc .gllc-pct{font-weight:700}
+#gllc .gllc-pct.is-over{color:#c62828;font-weight:800}
+#gllc .gllc-pline{text-align:center;font-weight:600}
+#gllc .gllc-pline i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+#gllc .gllc-empty{text-align:center;font-size:.75rem;color:var(--sub)}
+#gllc .gllc-wheels{position:absolute;right:3%;top:100%;margin-top:max(-8px,-2cqw);display:flex;gap:max(2px,.5cqw)}
+#gllc .gllc-wheels i{box-sizing:border-box;width:max(26px,7.4cqw);height:max(26px,7.4cqw);border-radius:50%;background:#c9cfd4;border:max(6px,1.8cqw) solid #2b2f33}
+/* cattle: stepped dropped belly (matches the Hub Load chart) */
+#gllc .gllc-pot{--pot-drop:clamp(20px,4cqw,28px)}
+#gllc .gllc-body>.gllc-sec.mid{margin-bottom:calc(-1 * var(--pot-drop));border-radius:0 0 16px 16px}
+#gllc .gllc-body{padding-bottom:calc(max(26px,7cqw) + 6px)}
+/* pig drop-belly chart: cattle trailer outline with a drop belly (matches the Hub pig chart) */
+#gllc .gllc-pigdb{position:relative;display:block;margin:4px 0 0;container-type:inline-size;padding-bottom:max(30px,8cqw)}
+#gllc .gllc-pigdb-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto auto auto;gap:5px;padding:0 8px}
+#gllc .gllc-pigdb-body{grid-column:1/5;grid-row:1/4;margin:0 -8px -2px;border:3px solid #5d666c;border-radius:26px 8px 8px 8px;background:#e9edf0}
+#gllc .gllc-pigdb-belly{grid-column:2/4;grid-row:4;margin:-6px -7px 0;border:3px solid #5d666c;border-top:0;border-bottom-width:5px;border-radius:0 0 26px 26px;background:#e9edf0}
+#gllc .gllc-pigdb .gllc-cell{position:relative}
+#gllc .gllc-pigdb .pg-r2{grid-row:2}#gllc .gllc-pigdb .pg-r3{grid-row:3}#gllc .gllc-pigdb .pg-r4{grid-row:4;margin-bottom:6px}
+#gllc .gllc-pigdb .pg-c1{grid-column:1}#gllc .gllc-pigdb .pg-c2{grid-column:2}#gllc .gllc-pigdb .pg-c3{grid-column:3}#gllc .gllc-pigdb .pg-c4{grid-column:4}
+#gllc .gllc-pigdb .gllc-pigdb-wheels{position:relative;right:auto;top:auto;margin:2px 0 0;grid-column:4;grid-row:4;align-self:start;justify-self:end;display:flex;gap:max(2px,.5cqw)}
+#gllc .gllc-pigdb .gllc-pigdb-wheels i{width:max(26px,7.4cqw);height:max(26px,7.4cqw);border-width:max(6px,1.8cqw)}
+#gllc .gllc-pigdb .gllc-name{white-space:normal;overflow:visible;text-overflow:clip;text-transform:none;font-size:.75rem;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+#gllc .gllc-pigdb .gllc-wt{font-size:.7rem;line-height:1.2}
+@media (max-width:520px){#gllc .gllc-card{padding:10px}#gllc .gllc-opts{gap:2px 12px;padding:4px 8px}#gllc .gllc-cell{padding:3px}#gllc .gllc-off{font-size:.68rem}#gllc .gllc-wt{font-size:.75rem}}
+/* print page */
+#gllc .gllc-print{display:none}
+#gllc .gllc-ph{display:flex;align-items:center;gap:18px;border-bottom:2px solid #1f3d2b;padding-bottom:8px;margin-bottom:10px}
+#gllc .gllc-ph img{height:64px;width:auto}
+#gllc .gllc-ph h1{margin:0;font-size:20px;color:#1f3d2b}
+#gllc .gllc-ph p{margin:2px 0 0;font-size:13px;color:#444}
+#gllc .gllc-pdia{max-width:720px;margin:0 auto 12px}
+#gllc .gllc-ptabs{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+#gllc .gllc-ptabs h2{font-size:15px;margin:0 0 4px}
+#gllc .gllc-ptabs table{width:100%;border-collapse:collapse;font-size:13px}
+#gllc .gllc-ptabs th,#gllc .gllc-ptabs td{border-bottom:1px solid #bbb;padding:3px 6px;text-align:left}
+#gllc .gllc-ptabs .n{text-align:right}
+#gllc .gllc-ptabs td:first-child,#gllc .gllc-nowrap{white-space:nowrap}
+#gllc .gllc-ptabs tfoot td{border-top:2px solid #333}
+#gllc .gllc-sign{display:flex;gap:40px;margin-top:34px}#gllc .gllc-sign>div{flex:1 1 0;display:flex;align-items:flex-end;gap:8px;font-size:13px}#gllc .gllc-sign-date{flex:0 0 30%!important}#gllc .gllc-sign i{flex:1 1 auto;border-bottom:1px solid #333;height:18px}
+#gllc .gllc-pfoot{margin-top:14px;font-size:12px;color:#555;text-align:center}
+@media print{#gllc .gllc-print{display:block}}
+/* mobile print preview: styled like the Gingrich Hub PDF viewer (inline in #gllc, not fixed, so the Carrd iframe auto-sizes) */
+html.gllc-pv-on body{padding:0}
+html.gllc-pv-on #gllc{max-width:none;padding:0}
+#gllc .gllc-preview{background:#4a4d50;display:flex;flex-direction:column;font:16px system-ui,-apple-system,sans-serif;width:100%;max-width:none;margin:0;overflow:hidden}
+#gllc .gllc-pvbar{display:flex;gap:8px;align-items:center;padding:8px;padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) 8px calc(8px + env(safe-area-inset-left,0px));background:#1f2421;color:#fff;margin:0}
+#gllc .gllc-pvbar button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #fff5;background:#fff;color:#111;font-family:inherit;font-weight:700;font-size:15px;line-height:1.2;flex:0 0 auto;white-space:nowrap;cursor:pointer;margin:0}
+#gllc .gllc-pvbar .gllc-pv-back{background:transparent;color:#fff}
+#gllc .gllc-pv-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px}
+#gllc .gllc-pvpages{flex:1 1 auto;overflow:auto;padding:12px}
+#gllc .gllc-pvfit{display:block;max-width:900px;margin:0 auto 12px;overflow:hidden;box-shadow:0 1px 6px #0006;background:#fff}
+/* the sheet is a fixed US Letter page (8.5in wide, 12mm margins like printIt), scaled down to fit with transform */
+#gllc .gllc-sheet{width:816px;min-height:1056px;padding:12mm;background:#fff;color:#1d2420;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.4;text-align:left;transform-origin:0 0}
+#gllc .gllc-preview .gllc-print{display:block}
+@media print{
+html.gllc-pv-on body{background:#fff}
+#gllc .gllc-pvbar{display:none!important}
+#gllc .gllc-preview{background:none;display:block}
+#gllc .gllc-pvpages{padding:0;overflow:visible}
+#gllc .gllc-pvfit{width:auto!important;height:auto!important;max-width:none;margin:0;overflow:visible;box-shadow:none}
+#gllc .gllc-sheet{transform:none!important;width:auto;min-height:0;border:0;box-shadow:none;padding:0;border-radius:0}
+}
+</style>
+<style id="gllc-iframe-css">
+/* iframe embed: transparent page so the Carrd background shows through; fluid width on phones */
+/* wide screens: bigger text and boxes on the trailer chart (screen only; the printout keeps its own sizes) */
+@media screen and (min-width:900px){
+#gllc #gllc-map .gllc-name{font-size:1rem}
+#gllc #gllc-map .gllc-cell{padding:8px;gap:7px}
+#gllc #gllc-map .gllc-cell input[type=number],#gllc #gllc-map .gllc-cell select{min-height:50px;font-size:1.25rem}
+#gllc #gllc-map .gllc-off{font-size:.95rem}#gllc #gllc-map .gllc-off input{width:20px;height:20px}
+#gllc #gllc-map .gllc-wt{font-size:1.15rem}}
+html,body{background:transparent;height:auto;min-height:0}
+#gllc{width:100%}
+@media (max-width:520px){body{padding:4px 0}#gllc{padding:2px}}
+/* standalone only (html.gllc-top, not inside the Carrd iframe): dark viewer backdrop fills the whole screen while previewing */
+html.gllc-top.gllc-pv-on,html.gllc-top.gllc-pv-on body{background:#4a4d50}
+html.gllc-top.gllc-pv-on #gllc .gllc-preview{min-height:100vh;min-height:100dvh}
+@media print{html.gllc-top.gllc-pv-on,html.gllc-top.gllc-pv-on body{background:#fff}html.gllc-top.gllc-pv-on #gllc .gllc-preview{min-height:0}}
+</style>
+<script>try { if (window.parent === window) document.documentElement.classList.add('gllc-top'); } catch (e) { }</script>
+</head>
+<body>
+<div id="gllc" data-logo="data:image/png;base64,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"></div>
+<script>
+window.DispatchPlan = (function () {
+var GATE_OF = { mt: ['mtf', 'mtr'], mb: ['mbf', 'mbr'], bt: ['btf', 'btr'] }, BASE_OF = { mtf: 'mt', mtr: 'mt', mbf: 'mb', mbr: 'mb', btf: 'bt', btr: 'bt' };
+function cleanGates(g) {
+    if (!g || typeof g !== 'object') return null;
+    var out = {};
+    Object.keys(GATE_OF).forEach(function (k) {
+      var p = g[k];
+      if (Array.isArray(p) && p.length === 2 && Number(p[0]) > 0 && Number(p[1]) > 0 && Math.abs(Number(p[0]) + Number(p[1]) - 100) < 1e-9) out[k] = [Number(p[0]), Number(p[1])];
+    });
+    return out;
+  }
+function splitDecks(pot) {
+    if (!pot || isPigs(pot)) return [];
+    if (pot.gates && typeof pot.gates === 'object') return Object.keys(GATE_OF).filter(function (k) {
+      return pot.gates[k];
+    });
+    return pot.useGates ? ['mt', 'mb'] : [];
+  }
+function halfShare(id, pot) {
+    var base = BASE_OF[id], p = base && pot && pot.gates && pot.gates[base];
+    if (!base) return 1;
+    return p ? (id.charAt(2) === 'f' ? p[0] : p[1]) / 100 : 0.5;
+  }
+function secIdsOf(pot) {
+    if (isPigs(pot)) return PIG_IDS;
+    var sp = splitDecks(pot);
+    if (!sp.length) return SEC_IDS;
+    var out = [];
+    SEC_IDS.forEach(function (id) {
+      if (sp.indexOf(id) >= 0) out.push(GATE_OF[id][0], GATE_OF[id][1]);
+      else out.push(id);
+    });
+    return out;
+  }
+var DEF_SEC_FT = { nt: 10, nb: 10, mt: 28, mb: 28, bt: 11, bb: 13 };
+function secFeetOf(id, tr, pot) {
+    var base = BASE_OF[id] || id;
+    var ft = (tr && tr.feet && tr.feet[base]) || (tr && tr[base]) || DEF_SEC_FT[base] || 14;
+    return ft * halfShare(id, pot);
+  }
+function cleanMixPairs(raw) {
+    if (!Array.isArray(raw)) return [];
+    var seen = {}, out = [];
+    raw.forEach(function (pair) {
+      var a = Array.isArray(pair) ? String(pair[0] || '') : '', b = Array.isArray(pair) ? String(pair[1] || '') : '';
+      if (!a || !b || a === b) return;
+      var norm = a < b ? [a, b] : [b, a];
+      var k = norm[0] + '|' + norm[1];
+      if (seen[k]) return;
+      seen[k] = 1; out.push(norm);
+    });
+    return out;
+  }
+function canMixLots(a, b, pairs) {
+    if (!a || !b || a === b) return true;
+    var k = a < b ? a + '|' + b : b + '|' + a;
+    return (pairs || []).some(function (pair) { return (pair[0] < pair[1] ? pair[0] + '|' + pair[1] : pair[1] + '|' + pair[0]) === k; });
+  }
+var COLORS = ['#C44B00', '#1565C0', '#C62828', '#00838F', '#6A1B9A', '#2E7D32', '#A85F00', '#AD1457', '#0D47A1', '#4A7C23', '#5D4037', '#0277BD', '#BF360C', '#37474F', '#4527A0', '#D84315', '#00695C', '#4A148C', '#8E4B10', '#1A237E'];
+var PASTURE_WALK_PCT = 4, KG_TO_LB = 2.20462;
+var POT_SECTIONS = [
+    { id: 'nt', name: 'Nose top', col: 'nose' }, { id: 'nb', name: 'Nose bottom', col: 'nose' },
+    { id: 'mt', name: 'Centre top', col: 'mid' }, { id: 'mb', name: 'Centre bottom', col: 'mid' },
+    { id: 'bt', name: 'Doghouse', col: 'back' }, { id: 'bb', name: 'Back end', col: 'back' }
+  ];
+var SEC_IDS = POT_SECTIONS.map(function (x) { return x.id; });
+var PIG_IDS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'];
+function isPigs(pot) { return !!pot && pot.species === 'pigs'; }
+var PIG_NAMES = { p1: 'Nose top', p2: 'Front top', p3: 'Rear top', p4: 'Doghouse', p5: 'Nose bottom', p6: 'Front middle', p7: 'Rear middle', p8: 'Back end', p9: 'Front bottom', p10: 'Rear bottom' };
+var GATE_NAMES = { mtf: 'Centre top front', mtr: 'Centre top rear', mbf: 'Centre bottom front', mbr: 'Centre bottom rear', btf: 'Doghouse front', btr: 'Doghouse rear' };
+function secName(id) { if (/^p\d+$/.test(id)) return PIG_NAMES[id] || 'Section ' + id.slice(1); if (GATE_NAMES[id]) return GATE_NAMES[id];
+var x = POT_SECTIONS.filter(function (q) { return q.id === id; })[0]; return x ? x.name : id; }
+function isLivestock(s) { return !!s && s.kind === 'livestock'; }
+function numOrNull(v) { return v != null && v !== '' && isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : null; }
+function dsNow() { return (typeof self !== 'undefined' && self.DispatchSettingsNow) || {}; }
+function pctOr(v, d) { var n = Number(v); return v != null && v !== '' && isFinite(n) && n >= 0 ? n : d; }
+function walkPctOf(s) { var v = dsNow(); if (v.shrinkOn === false) return 0; return s && s.origin === 'pasture' ? pctOr(v.feedlotShrinkPct, PASTURE_WALK_PCT) : s && s.origin === 'pasture3' ? pctOr(v.pastureShrinkPct, 3) : 0; }
+function livestockMath(s) {
+    var w = numOrNull(s && s.weight), head = numOrNull(s && s.head), cents = numOrNull(s && s.centsPerLb);
+    var unit = s && s.weightUnit === 'kg' ? 'kg' : 'lb';
+    var out = { unit: unit, avg: null, avgLbs: null, lbs: null, walkPct: walkPctOf(s), paidLbs: null, centsPerLb: cents > 0 ? cents : null, charge: null };
+    var flat = null; // 3.16.4 #352: a Flat rate on the shipment is the total (not $ per lb times pay weight)
+    if (s && s.rateType === 'flat') {
+      var fv = s.rate != null && s.rate !== '' ? Number(s.rate) : (s.priceOverride != null && s.priceOverride !== '' ? Number(s.priceOverride) : NaN);
+      if (isFinite(fv) && fv >= 0) flat = fv;
+    }
+    if (w > 0 && head > 0) out.avg = Math.round(w / head);
+    if (w > 0) {
+      var lbs = unit === 'kg' ? w * pctOr(dsNow().kgToLb, KG_TO_LB) : w; // 3.16 #345
+      out.lbs = Math.round(lbs);
+      if (head > 0) out.avgLbs = lbs / head;
+      out.paidLbs = Math.round(lbs * (1 - out.walkPct / 100));
+      if (cents > 0) out.charge = Math.round(out.paidLbs * cents) / 100;
+    }
+    // 3.16 #338: Pay weight is worked out from the shipment (weight less shrink) unless one was typed in Calculate shipping
+    out.autoPaidLbs = out.paidLbs;
+    var pw = numOrNull(s && s.payWeightLb);
+    if (pw > 0) { out.paidLbs = Math.round(pw); out.payManual = true; out.charge = cents > 0 ? Math.round(out.paidLbs * cents) / 100 : null; }
+    if (flat != null) { out.charge = Math.round(flat * 100) / 100; out.flat = true; }
+    return out;
+  }
+var COLOR_NAMES = { '#c44b00': 'Orange', '#1565c0': 'Blue', '#c62828': 'Red', '#00838f': 'Teal', '#6a1b9a': 'Purple', '#2e7d32': 'Green', '#a85f00': 'Amber', '#ad1457': 'Pink', '#0d47a1': 'Navy', '#4a7c23': 'Olive',
+    '#5d4037': 'Brown', '#0277bd': 'Sky blue', '#bf360c': 'Rust', '#37474f': 'Slate', '#4527a0': 'Violet', '#d84315': 'Deep orange', '#00695c': 'Dark teal', '#4a148c': 'Plum', '#8e4b10': 'Bronze', '#1a237e': 'Midnight', '#888': 'Grey', '#888888': 'Grey' };
+function colorName(c, i) { var n = COLOR_NAMES[String(c || '').toLowerCase()]; return n || ('Colour ' + ((i || 0) + 1)); }
+function lsLabel(s, i) { if (s && s.lotLabel) return s.lotLabel; return colorName(s && s.color || COLORS[0], i) + ' lot'; }
+function rowLots(list, pot) {
+    list = list || [];
+    var legacy = {}, used = {}, out = [], changed = false;
+    if (pot && pot.sec) Object.keys(pot.sec).forEach(function (k) { (pot.sec[k] || []).forEach(function (q) { if (q && q.lsId) legacy[q.lsId] = 1; }); });
+    list.forEach(function (s) { if (s && s.color) used[String(s.color).toLowerCase()] = 1; });
+    list.forEach(function (s) {
+      var rows = isLivestock(s) && s.id && !s.rowOf && Array.isArray(s.lsLines) ? s.lsLines : [], at = [];
+      rows.forEach(function (r, i) { if (r && Number(r.head) > 0) at.push(i); });
+      if (at.length < 2 || legacy[s.id]) { out.push(s); return; }
+      changed = true;
+      at.forEach(function (i, k) {
+        var r = rows[i], col = s.color || COLORS[0];
+        if (k > 0) { col = ''; for (var c = 0; c < COLORS.length && !col; c++) if (!used[COLORS[c].toLowerCase()]) col = COLORS[c]; if (!col) col = COLORS[k % COLORS.length]; used[col.toLowerCase()] = 1; }
+        var wt = numOrNull(r.weightLb); if (wt == null && numOrNull(r.perHeadLb) != null) wt = Math.round(Number(r.perHeadLb) * Number(r.head) * 100) / 100;
+        out.push(Object.assign({}, s, { id: s.id + '~' + (i + 1), rowOf: s.id, rowNo: i + 1, rowDesc: r.description || '', color: col, head: Math.round(Number(r.head)), weight: wt, weightUnit: 'lb',
+          livestockType: r.livestockType || s.livestockType, origin: r.origin || s.origin, feedWater: !!r.feedWater, payWeightLb: null, rateType: '', rate: null, priceOverride: null, lsLines: [r] }));
+      });
+    });
+    return changed ? out : list;
+  }
+function potEntries(list) { return (list || []).filter(function (s) { return isLivestock(s) && s.id; }); }
+function cleanPot(pot, list) {
+    pot = pot || {};
+    list = rowLots(list, pot); // 3.41.2 #708
+    var ids = {}; potEntries(list).forEach(function (s) { ids[s.id] = 1; });
+    var pigs = isPigs(pot), out = { noseDeck: pot.noseDeck !== false, useGates: !pigs && !!pot.useGates, mixPairs: cleanMixPairs(pot.mixPairs), off: {}, sec: {} };
+    if (pigs) out.species = 'pigs';
+    var cg = pigs ? null : cleanGates(pot.gates);
+    if (cg) out.gates = cg;
+    var sp = splitDecks(out);
+    if (!pigs && pot.sec) {
+      var src = Object.assign({}, pot.sec), offIn = Object.assign({}, pot.off || {});
+      [['mt', 'mtf', 'mtr'], ['mb', 'mbf', 'mbr'], ['bt', 'btf', 'btr']].forEach(function (g) {
+        var on = sp.indexOf(g[0]) >= 0;
+        if (on && src[g[0]] && !src[g[1]] && !src[g[2]]) {
+          var f = [], r = [], fs = halfShare(g[1], out);
+          src[g[0]].forEach(function (q) {
+            if (!q) return;
+            var h = Number(q.head) || 0, fh = Math.floor(h * fs + 1e-9), rh = h - fh;
+            if (fh > 0) f.push({ lsId: q.lsId, head: fh });
+            if (rh > 0 || q.head == null) r.push({ lsId: q.lsId, head: q.head == null ? null : rh });
+          });
+          src[g[1]] = f;
+          src[g[2]] = r;
+          delete src[g[0]];
+          if (offIn[g[0]]) {
+            offIn[g[1]] = offIn[g[2]] = true;
+          }
+        } else if (!on && !src[g[0]] && (src[g[1]] || src[g[2]])) {
+          var m = [], at = {};
+          (src[g[1]] || []).concat(src[g[2]] || []).forEach(function (q) {
+            if (!q || !q.lsId) return;
+            if (at[q.lsId]) at[q.lsId].head = (Number(at[q.lsId].head) || 0) + (Number(q.head) || 0);
+            else m.push(at[q.lsId] = { lsId: q.lsId, head: q.head });
+          });
+          src[g[0]] = m;
+          delete src[g[1]];
+          delete src[g[2]];
+          if (offIn[g[1]] && offIn[g[2]]) offIn[g[0]] = true;
+        }
+      });
+      pot = Object.assign({}, pot, { sec: src, off: offIn });
+    }
+secIdsOf(out).forEach(function (id) {
+      if (!pigs && pot.off && pot.off[id]) out.off[id] = true;
+      var parts = (pot.sec && pot.sec[id]) || [];
+      var seen = {}; // 3.41.1 #707: a compartment can hold more than one lot (one entry per lot); an old single-lot compartment reads the same
+      parts = parts.filter(function (p) { if (!p || !p.lsId || !ids[p.lsId] || seen[p.lsId]) return false; seen[p.lsId] = 1; return true; }).map(function (p) { var h = numOrNull(p.head); return { lsId: p.lsId, head: h == null ? null : Math.min(999, Math.round(h)) }; });
+      if (parts.length) out.sec[id] = parts;
+    });
+    if (!out.noseDeck && !pigs) out.off.nt = true;
+    return out;
+  }
+function totalLbs(list) { var t = 0; (list || []).filter(isLivestock).forEach(function (s) { var m = livestockMath(s); if (m.lbs) t += m.lbs; }); return t; }
+// Cattle fill goes by floor space (animal density) and saved loads. There are no section weight limits.
+var DEFAULT_LOAD_RULES = {
+    // Nose top skipped when the average is over noseTopMaxAvg lb a head; when the nose deck is used the nose top gets at least
+    // noseMinTop head and the nose bottom at least noseMinBottom.
+    auto: { noseTopMaxAvg: 850, noseMinTop: 6, noseMinBottom: 7, savedBias: 50 }, // savedBias: 0 = rules only, 100 = heavily saved charts
+    // 3.9 #131 (Dec 4 2026 12:39-12:47 AM): the pig chart. Head count only. max = most head per section 1..10 (a full load is
+    // their sum, 195); a short load takes 1 head per section in takeOrder, round after round; an over-full load adds 1 per section
+    // in takeOrder reversed; with noseSkip on, the noseSections are passed over on every odd round (1st, 3rd, ...).
+    pigs: { max: [15, 19, 21, 20, 15, 19, 21, 25, 19, 21], takeOrder: [6, 7, 9, 10, 8, 5, 1, 4, 3, 2], noseSkip: true, noseSections: [1, 5] } };
+var LOAD_RULES = DEFAULT_LOAD_RULES;
+function ruleNum(v, d) { return v === null ? null : (v != null && v !== '' && isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Number(v)) : d); }
+function setLoadRules(r) {
+    if (!r || typeof r !== 'object') { LOAD_RULES = DEFAULT_LOAD_RULES; return LOAD_RULES; }
+    LOAD_RULES = {
+      auto: autoRules(r.auto), pigs: pigRulesOf(r.pigs) };
+    return LOAD_RULES;
+  }
+function autoRules(a) {
+    var d = DEFAULT_LOAD_RULES.auto; a = a || {};
+    var bias = ruleNum(a.savedBias, d.savedBias); if (bias == null) bias = d.savedBias; if (bias < 0) bias = 0; if (bias > 100) bias = 100;
+    return { noseTopMaxAvg: ruleNum(a.noseTopMaxAvg, d.noseTopMaxAvg), noseMinTop: ruleNum(a.noseMinTop, d.noseMinTop), noseMinBottom: ruleNum(a.noseMinBottom, d.noseMinBottom), savedBias: bias };
+  }
+function isOrder(o, n) { if (!Array.isArray(o) || o.length !== n) return false; var seen = {}; return o.every(function (x) { x = Number(x); if (!(x >= 1 && x <= n) || Math.round(x) !== x || seen[x]) return false; seen[x] = 1; return true; }); }
+function pigRulesOf(g) {
+    var d = DEFAULT_LOAD_RULES.pigs; g = g || {};
+    var max = Array.isArray(g.max) && g.max.length === 10 && g.max.every(function (v) { return isFinite(Number(v)) && Number(v) >= 0; }) ? g.max.map(function (v) { return Math.round(Number(v)); }) : d.max.slice();
+    var nose = Array.isArray(g.noseSections) && g.noseSections.every(function (x) { return Number(x) >= 1 && Number(x) <= 10; }) ? g.noseSections.map(Number) : d.noseSections.slice();
+    return { max: max, takeOrder: isOrder(g.takeOrder, 10) ? g.takeOrder.map(Number) : d.takeOrder.slice(), noseSkip: g.noseSkip == null ? d.noseSkip : !!g.noseSkip, noseSections: nose };
+  }
+// Most head of this weight that fit on a section's floor at 100% (null = no density number)
+function floorCap(id, avgLb, tr, pot) {
+    var d = cattlePerFoot(avgLb), f = secFeetOf(id, tr, pot);
+    return d > 0 && f > 0 ? Math.floor(f * d + 1e-9) : null;
+  }
+function headInPot(pot, id) { var n = 0; secIdsOf(pot).forEach(function (k) { ((pot && pot.sec && pot.sec[k]) || []).forEach(function (p) { if ((p.lsId === id || String(p.lsId || '').slice(0, id.length + 1) === id + '~') && p.head) n += Number(p.head) || 0; }); }); return n; }
+function potCheck(list, pot) {
+    list = rowLots(list, pot); // 3.41.2 #708
+    pot = cleanPot(pot, list);
+    if (isPigs(pot)) return pigCheck(list, pot);
+    var by = {}, warns = [], sec = {};
+    (list || []).filter(isLivestock).forEach(function (s, i) { by[s.id] = { s: s, m: livestockMath(s), label: lsLabel(s, i) }; });
+    secIdsOf(pot).forEach(function (id) {
+      var parts = pot.sec[id] || [], lbs = 0, head = 0, unknown = false;
+      parts.forEach(function (p) { var e = by[p.lsId]; head += Number(p.head) || 0; if (e && e.m.avgLbs) lbs += (Number(p.head) || 0) * e.m.avgLbs; else if (p.head) unknown = true; });
+      // Only over 100% of the floor space flags a section, never its weight.
+      var unused = (pot.off[id]) && head > 0;
+      sec[id] = { lbs: Math.round(lbs), head: head, limit: null, over: false, unknown: unknown, off: !!pot.off[id], unused: unused };
+      if (unused) warns.push(secName(id) + ' is marked ' + (id === 'nt' && !pot.noseDeck ? 'not used (nose deck off)' : 'Do not use') + ' but has ' + head + ' head in it.');
+      if (unknown) warns.push(secName(id) + ': enter the weight and # of head on its livestock entry to check the floor space.');
+    });
+
+    var noseLbs = sec.nt.lbs + sec.nb.lbs; // nose top + nose bottom
+    if (noseLbs > 10000) warns.push('Heavy drives: ' + noseLbs.toLocaleString('en-CA') + ' lb in the nose.');
+    lotWarns(list, pot, warns);
+    return { limits: { total: totalLbs(list) }, sec: sec, warns: warns };
+  }
+function lotWarns(list, pot, warns) {
+    (list || []).filter(isLivestock).forEach(function (s, i) {
+if (s.id && Number(s.head) > 0 && headInPot(pot, s.id) !== Number(s.head)) warns.push(lsLabel(s, i) + ': ' + headInPot(pot, s.id) + ' head on the map but the entry has ' + s.head + '.');    });
+  }
+function pigRules() { return LOAD_RULES.pigs || DEFAULT_LOAD_RULES.pigs; }
+function pigFull(R) { return (R || pigRules()).max.reduce(function (t, v) { return t + v; }, 0); }
+function pigCheck(list, pot) {
+    var R = pigRules(), full = pigFull(R), sec = {}, warns = [], total = 0;
+    PIG_IDS.forEach(function (id, i) { var head = 0; (pot.sec[id] || []).forEach(function (p) { head += Number(p.head) || 0; }); total += head; sec[id] = { head: head, lbs: 0, limit: R.max[i], over: false, unknown: false, off: false, unused: false }; });
+    PIG_IDS.forEach(function (id) { var c = sec[id]; if (c.head > c.limit) { c.over = true; if (total <= full) warns.push(secName(id) + ': ' + c.head + ' head is over its most of ' + c.limit + '.'); } });
+    lotWarns(list, pot, warns);
+    return { limits: { pigs: true, total: total, full: full }, sec: sec, warns: warns };
+  }
+function pigCounts(total, R) {
+    R = R || pigRules();
+    var c = {}, full = 0, nose = {};
+    PIG_IDS.forEach(function (id, i) { c[id] = R.max[i]; full += R.max[i]; });
+    (R.noseSections || []).forEach(function (n) { nose[n] = 1; });
+    total = Math.max(0, Math.round(Number(total) || 0));
+    var diff = total - full, step = diff < 0 ? -1 : 1, left = Math.abs(diff), order = diff < 0 ? R.takeOrder.slice() : R.takeOrder.slice().reverse();
+    for (var round = 1; left > 0 && round < 2000; round++) {
+      var did = 0;
+      for (var k = 0; k < order.length && left > 0; k++) {
+        var n = order[k], id = 'p' + n;
+        if (R.noseSkip && round % 2 === 1 && nose[n]) continue;
+        if (step < 0 && c[id] <= 0) continue;
+        c[id] += step; left--; did++;
+      }
+      if (!did && round % 2 === 0) break; // nothing left to take
+    }
+    return { counts: c, full: full };
+  }
+function pigAutofill(list, pot, opts) {
+    var lots = (list || []).filter(function (s) { return isLivestock(s) && s.id && Number(s.head) > 0; });
+    if (!lots.length) return { error: 'Add a livestock entry with its # of head first.' };
+    var total = lots.reduce(function (t, s) { return t + Math.round(Number(s.head)); }, 0), pc = pigCounts(total);
+    var out = { species: 'pigs', noseDeck: pot.noseDeck !== false, off: {}, sec: {} }, k = 0, rem = Math.round(Number(lots[0].head)), carry = 0;
+    PIG_IDS.forEach(function (id) {
+      var want = pc.counts[id] + carry; carry = 0;
+      while (k < lots.length && rem <= 0) { k++; rem = k < lots.length ? Math.round(Number(lots[k].head)) : 0; }
+      if (k >= lots.length) { carry = want; return; }
+      var n = Math.min(want, rem); out.sec[id] = [{ lsId: lots[k].id, head: n }]; rem -= n; carry = want - n;
+    });
+    var unplaced = rem; for (var q = k + 1; q < lots.length; q++) unplaced += Math.round(Number(lots[q].head));
+    var pnotes = [total + ' head · a full load is ' + pc.full + ' head'];
+    // 3.10 #132: one pig lot, all placed: nudge toward the real pig loads like this one (no section over its most on a full load or less)
+    if (lots.length === 1 && unplaced <= 0 && REAL_LOADS.length && !(opts && opts.noLearn)) {
+      var R0 = pigRules();
+      var n2 = learnBlend(out, PIG_IDS.filter(function (id) { return out.sec[id]; }), total, 'pigs', null, function (c) {
+        if (total > pc.full) return c;
+        var spill = 0; PIG_IDS.forEach(function (id, i) { if (c[id] != null && c[id] > R0.max[i]) { spill += c[id] - R0.max[i]; c[id] = R0.max[i]; } });
+        R0.takeOrder.slice().reverse().forEach(function (n) { var id = 'p' + n, i = n - 1; while (spill > 0 && c[id] != null && c[id] < R0.max[i]) { c[id]++; spill--; } });
+        return spill ? null : c;
+      });
+      if (n2) pnotes.push('Nudged toward ' + n2 + ' real pig load' + (n2 === 1 ? '' : 's') + ' like this one (saved real load charts); the rules still apply.');
+    }
+    return { pot: out, unplaced: Math.max(0, unplaced), notes: pnotes };
+  }
+var DENSITY = null, BIAS_OVERRIDE = null, DENSITY_SECS = ['nt', 'nb', 'mt', 'mb', 'bt', 'bb'], SHEET_AIM = 90, SHEET_MAX = 100;
+function aimPctOf(opts) {
+    var n = opts && opts.aimPct != null && opts.aimPct !== '' ? Number(opts.aimPct) : SHEET_AIM;
+    if (!isFinite(n)) return SHEET_AIM;
+    return Math.max(1, Math.min(100, Math.round(n)));
+  }
+function sheetGoalHead(opts) {
+    opts = opts || {};
+    var avg = Number(opts.avgLb), tr = trailerOf(opts.trailer), dens = cattlePerFoot(avg);
+    var pot = opts.pot || {}, off = Object.assign({}, pot.off || {});
+    if (pot.noseDeck === false) off.nt = true;
+    if (!tr || !(dens > 0)) return null;
+    var rest = DENSITY_SECS.filter(function (id) { return !off[id] && tr[id] > 0; });
+    var ft = rest.reduce(function (a, id) { return a + tr[id]; }, 0);
+    if (!(ft > 0)) return null;
+    return Math.floor(ft * dens * aimPctOf(opts) / 100 + 1e-9);
+  }
+function setDensityData(d) { DENSITY = d && Array.isArray(d.trailers) && d.trailers.length && Array.isArray(d.cattle) && d.cattle.length > 1 ? d : null; return !!DENSITY; }
+function trailerOf(name) {
+    if (!DENSITY) return null;
+    return DENSITY.trailers.filter(function (x) { return x.name === name; })[0] || DENSITY.trailers[0];
+  }
+function cattlePerFoot(lb) {
+    var c = DENSITY && DENSITY.cattle, w = Number(lb); if (!c || !c.length || !(w > 0)) return null;
+    if (w <= c[0][0]) return c[0][1];
+    if (w >= c[c.length - 1][0]) return c[c.length - 1][1];
+    for (var i = 1; i < c.length; i++) if (w <= c[i][0]) { var a = c[i - 1], b = c[i]; return a[1] + (b[1] - a[1]) * (w - a[0]) / (b[0] - a[0]); }
+    return null;
+  }
+function sheetAutofill(list, pot, opts) {
+    var lots = (list || []).filter(function (s) { return isLivestock(s) && s.id && Number(s.head) > 0; });
+    if (!lots.length || !livestockMath(lots[0]).avgLbs) return null;
+    if (!DENSITY) { opts._why = 'The spreadsheet numbers are not loaded yet, so the Balanced fill was used.'; return null; }
+    if (lots.length !== 1) { opts._why = 'Spreadsheet mode fills one lot at a time, so the Balanced fill was used.'; return null; }
+    var s = lots[0], avg = livestockMath(s).avgLbs, total = Number(s.head), tr = trailerOf(opts.trailer), dens = cattlePerFoot(avg);
+    if (!tr || !(dens > 0)) { opts._why = 'The spreadsheet has no number for this weight, so the Balanced fill was used.'; return null; }
+    var off = Object.assign({}, pot.off); if (pot.noseDeck === false) off.nt = true;
+    // 3.13 #182 (Dec 5 2026 12:25 PM): no nose deck first any more. Every section in use gets the same share of its spreadsheet
+    // number (head spread by section feet in whole head; each extra head goes where it leaves the lowest density, so the highest
+    // section stays as low as it can), so the density is even. The aim is 90% of
+    // the spreadsheet; when the head count needs more than that, the spread stays even above the goal and a section over 100% is flagged.
+    var aim = aimPctOf(opts);
+    var out = { noseDeck: pot.noseDeck !== false, off: off, sec: {} }, got = {}, left = total;
+    var rest = DENSITY_SECS.filter(function (id) { return !off[id] && tr[id] > 0; }), ft = rest.reduce(function (a, id) { return a + tr[id]; }, 0);
+    if (left > 0 && rest.length) {
+      var give = 0;
+      rest.forEach(function (id) { var f = Math.floor(left * tr[id] / ft + 1e-9); got[id] = f; give += f; });
+      while (give < left) { // the next head goes to the section it leaves least dense (a tie goes to the earlier section)
+        var best = null; rest.forEach(function (id) { var d = (got[id] + 1) / tr[id]; if (best === null || d < best.d - 1e-12) best = { id: id, d: d }; });
+        got[best.id]++; give++;
+      }
+      left = 0;
+    }
+    DENSITY_SECS.forEach(function (id) { if (!off[id]) out.sec[id] = [{ lsId: s.id, head: got[id] || 0 }]; });
+    var even = ft > 0 ? Math.round(total / (ft * dens) * 100) : null, atGoal = Math.floor(ft * dens * aim / 100 + 1e-9);
+    // 3.13 #186: no 90% aim / how-to notes on the Load chart; evenPct and aimHead stay for the fill
+    return { pot: out, unplaced: left, notes: [], evenPct: even, aimHead: atGoal, aimPct: aim };
+  }
+function sheetSavedBlend(list, pot, opts) {
+    var base = sheetAutofill(list, pot, opts); if (!base) return null;
+    var lots = (list || []).filter(function (s) { return isLivestock(s) && s.id && Number(s.head) > 0; }), s = lots[0];
+    var avg = livestockMath(s).avgLbs, total = Number(s.head), out = base.pot, off = out.off || {};
+    var ids = DENSITY_SECS.filter(function (id) { return out.sec[id] && out.sec[id][0] && out.sec[id][0].lsId === s.id; });
+    var notes = [], n = 0;
+    if (REAL_LOADS.length && !opts.noLearn) {
+      n = learnBlend(out, ids, total, 'cattle', avg, function (c) {
+        var spill = 0; // the saved loads steer; anything over 100% of the floor is moved afterwards (enforceGravityAndBalance)
+        ids.forEach(function (id) {
+          if (off[id]) { spill += c[id]; c[id] = 0; }
+        });
+        var cs = ['mb', 'mt'].filter(function (id) { return c[id] != null && !off[id]; });
+        if (spill && !cs.length) return null; // nowhere for the extra head: keep the spreadsheet chart
+        for (var q = 0; spill > 0; q++) { c[cs[q % cs.length]]++; spill--; }
+        return c;
+      });
+      if (n) notes.push('Spreadsheet fill moved toward ' + n + ' saved load' + (n === 1 ? '' : 's') + ' like this one.');
+    }
+    base.notes = notes; base.blended = n;
+    return base;
+  }
+function partFloorFt(head, avgLb) {
+    var dens = cattlePerFoot(avgLb);
+    if (dens && dens > 0) return head / dens;
+    // Fallback linear-area approximation when density spreadsheet is not loaded (based on ~800 lb = 0.9 head/ft)
+    var approxDens = Math.max(0.35, Math.min(2.4, 720 / Math.max(250, avgLb)));
+    return head / approxDens;
+  }
+function enforceGravityAndBalance(out, lots, opts) {
+    opts = opts || {};
+    if (!out || isPigs(out)) return out;
+    var tr = trailerOf(opts.trailer);
+    var byId = {};
+    (lots || []).forEach(function (s) { if (s && s.id) byId[s.id] = { s: s, m: livestockMath(s), avg: livestockMath(s).avgLbs || 0 }; });
+    var off = out.off || {};
+    var fleetGates = !!(out.gates && typeof out.gates === 'object');
+    var sp = splitDecks(out), useGates = sp.length > 0, hasDens = !!opts._hasDensity;
+    var mixPairs = cleanMixPairs(opts.mixPairs || out.mixPairs);
+    out.mixPairs = mixPairs;
+
+    // If Use Gates is enabled, split any existing mt/mb into mtf/mtr and mbf/mbr (with slight bias to back half)
+    var ft = function (id) {
+      return secFeetOf(id, tr, out);
+    };
+    var avgOf = function (lsId) {
+      return byId[lsId] && byId[lsId].avg || 0;
+    };
+    sp.forEach(function (base) {
+      var g = GATE_OF[base], whole = out.sec[base];
+      if (whole && whole.length && !out.sec[g[0]] && !out.sec[g[1]]) {
+        var fParts = [], rParts = [], fs = halfShare(g[0], out);
+        whole.forEach(function (q) {
+          var h = Number(q.head) || 0;
+          var rH = off[g[0]] ? h : off[g[1]] ? 0 : h - Math.floor(h * fs + 1e-9), fH = h - rH;
+          if (fH > 0) fParts.push({ lsId: q.lsId, head: fH });
+          if (rH > 0) rParts.push({ lsId: q.lsId, head: rH });
+        });
+        if (fParts.length) out.sec[g[0]] = fParts;
+        if (rParts.length) out.sec[g[1]] = rParts;
+        delete out.sec[base];
+      }
+    });
+    var activeIds = secIdsOf(out).filter(function (id) {
+      return !off[id];
+    });
+    var secLbs = function (id) {
+      return (out.sec[id] || []).reduce(function (t, q) {
+        return t + (Number(q.head) || 0) * avgOf(q.lsId);
+      }, 0);
+    };
+    var secUsedFt = function (id) {
+      return (out.sec[id] || []).reduce(function (t, q) {
+        return t + partFloorFt(Number(q.head) || 0, avgOf(q.lsId) || 700);
+      }, 0);
+    };
+    var isBackHalf = function (id) {
+      return id === 'mtr' || id === 'mbr' || id === 'btr';
+    };
+    var isBottom = function (id) {
+      return id === 'nb' || id === 'mb' || id === 'mbf' || id === 'mbr' || id === 'bb';
+    };
+    var mayJoin = function (dstId, lsId) {
+      return (out.sec[dstId] || []).every(function (dq) {
+        return canMixLots(lsId, dq.lsId, mixPairs);
+      });
+    };
+    var addHead = function (dstId, lsId) {
+      var dp = out.sec[dstId] = out.sec[dstId] || [], hit = dp.filter(function (dq) {
+        return dq.lsId === lsId;
+      })[0];
+      if (hit) hit.head = (Number(hit.head) || 0) + 1;
+      else dp.push({ lsId, head: 1 });
+    };
+    var mixRank = function (dstId, lsId, needFt) {
+      var dp = out.sec[dstId] || [], others = dp.some(function (dq) {
+        return dq.lsId !== lsId;
+      }), mine = dp.some(function (dq) {
+        return dq.lsId === lsId;
+      });
+      var tier = !others ? 0 : mine ? 1 : 2, spare = ft(dstId) - secUsedFt(dstId) - needFt;
+      return tier * 1e6 - spare * 100 - (isBottom(dstId) ? 0.5 : 0) - (isBackHalf(dstId) ? 0.3 : 0);
+    };
+    var heavyFirst = function (list) {
+      return (list || []).map(function (s, i) {
+        return { s, i };
+      }).sort(function (a, b) {
+        return avgOf(b.s && b.s.id) - avgOf(a.s && a.s.id) || a.i - b.i;
+      }).map(function (x) {
+        return x.s;
+      });
+    };
+    if (mixPairs.length) {
+      activeIds.forEach(function (srcId) {
+        var parts = out.sec[srcId] || [];
+        if (!parts.length) return;
+        while (secUsedFt(srcId) > ft(srcId) * 1.001) {
+          var q0 = parts[parts.length - 1];
+          if (!q0 || q0.head <= 1) break;
+          var needFt = partFloorFt(1, avgOf(q0.lsId) || 700);
+          var bestDst = null, bestR = 1e18;
+          activeIds.forEach(function (dstId) {
+            if (dstId === srcId) return;
+            var dParts = out.sec[dstId] || [];
+            if (dstId === 'nt' && !dParts.length && avgOf(q0.lsId) > 850) return;
+            if (!mayJoin(dstId, q0.lsId)) return;
+            if (secUsedFt(dstId) + needFt > ft(dstId) * 1.001) return;
+            var r = mixRank(dstId, q0.lsId, needFt);
+            if (r < bestR) {
+              bestR = r;
+              bestDst = dstId;
+            }
+          });
+          if (!bestDst) break;
+          q0.head--;
+          addHead(bestDst, q0.lsId);
+        }
+      });
+      var mixPlaced = 0;
+      heavyFirst(lots).forEach(function (s) {
+        if (!s || !s.id || !byId[s.id]) return;
+        var want = Math.round(Number(s.head)) || 0, have = headInPot(out, s.id), needFt1 = partFloorFt(1, avgOf(s.id) || 700);
+        while (have < want) {
+          var best = null, bestR = 1e18;
+          activeIds.forEach(function (dstId) {
+            var dParts = out.sec[dstId] || [];
+            if (!dParts.length || dParts.every(function (dq) {
+              return dq.lsId === s.id;
+            })) return;
+            if (!mayJoin(dstId, s.id)) return;
+            if (secUsedFt(dstId) + needFt1 > ft(dstId) * 1.001) return;
+            var r = mixRank(dstId, s.id, needFt1);
+            if (r < bestR) {
+              bestR = r;
+              best = dstId;
+            }
+          });
+          if (!best) break;
+          addHead(best, s.id);
+          have++;
+          mixPlaced++;
+        }
+      });
+      opts._mixPlaced = mixPlaced;
+    }
+    var lotSecs = {};
+    activeIds.forEach(function (id) {
+      var parts = (out.sec[id] || []).filter(function (q) {
+        return q && q.lsId && Number(q.head) > 0;
+      });
+      if (parts.length === 1) {
+        var lid = parts[0].lsId;
+        (lotSecs[lid] = lotSecs[lid] || []).push(id);
+      }
+    });
+    if (!opts._blended && hasDens && (useGates || opts.mode === 'spreadsheet' || opts.mode === 'balanced')) Object.keys(lotSecs).forEach(function (lid) {
+      var secs = lotSecs[lid];
+      if (secs.length < 2) return;
+      var headIn = function (id) {
+        return (out.sec[id] || []).reduce(function (a, b) {
+          return a + (b.lsId === lid ? Number(b.head) || 0 : 0);
+        }, 0);
+      };
+      var fills = secs.map(function (id) {
+        return headIn(id) / ft(id);
+      });
+      var fMin = Math.min.apply(null, fills), fMax = Math.max.apply(null, fills);
+      if (fMax > 0 && (fMax - fMin) / fMax < 0.18) return;
+      var totalH = secs.reduce(function (t, id) {
+        return t + headIn(id);
+      }, 0);
+      if (totalH <= 0) return;
+      var totFt = secs.reduce(function (t, id) {
+        return t + ft(id);
+      }, 0);
+      if (!(totFt > 0)) return;
+      var got = {}, give = 0;
+      secs.forEach(function (id) {
+        var f = Math.floor(totalH * ft(id) / totFt + 1e-9);
+        got[id] = f;
+        give += f;
+      });
+      var prio = function (id) {
+        return (isBottom(id) ? 0 : 2) + (isBackHalf(id) ? 0 : 1);
+      };
+      while (give < totalH) {
+        var best = null;
+        secs.forEach(function (id) {
+          var d = (got[id] + 1) / ft(id);
+          if (!best || d < best.d - 1e-9 || Math.abs(d - best.d) <= 1e-9 && prio(id) < prio(best.id)) best = { id, d };
+        });
+        got[best.id]++;
+        give++;
+      }
+      secs.forEach(function (id) {
+        out.sec[id] = [{ lsId: lid, head: got[id] }];
+      });
+    });
+    var dropped = 0;
+    if (hasDens) activeIds.forEach(function (id) {
+      var guard = 0;
+      while (secUsedFt(id) > ft(id) * 1.001 && guard++ < 999) {
+        var parts = (out.sec[id] || []).filter(function (q2) {
+          return Number(q2.head) > 0;
+        });
+        if (!parts.length) break;
+        var q = parts.slice().sort(function (a, b) {
+          return avgOf(a.lsId) - avgOf(b.lsId);
+        })[0];
+        var need = partFloorFt(1, avgOf(q.lsId) || 700), dst = null, bestR = 1e18;
+        activeIds.forEach(function (d) {
+          if (d === id || !mayJoin(d, q.lsId)) return;
+          if (d === 'nt' && !(out.sec.nt || []).length && avgOf(q.lsId) > 850) return;
+          if (secUsedFt(d) + need > ft(d) * 1.001) return;
+          var r = mixRank(d, q.lsId, need);
+          if (r < bestR) {
+            bestR = r;
+            dst = d;
+          }
+        });
+        q.head--;
+        if (dst) addHead(dst, q.lsId);
+        else dropped++;
+      }
+    });
+    opts._capDropped = dropped;
+    var tc = sp.indexOf('mt') >= 0 ? GATE_OF.mt : ['mt'], bc = sp.indexOf('mb') >= 0 ? GATE_OF.mb : ['mb'];
+    var groups = [[['nt'], ['nb']]];
+    if (tc.length === bc.length) tc.forEach(function (t, i) {
+      groups.push([[t], [bc[i]]]);
+    });
+    else groups.push([tc, bc]);
+    groups.push([sp.indexOf('bt') >= 0 ? GATE_OF.bt : ['bt'], ['bb']]);
+    var fits = function (id, addFt) {
+      return !hasDens || secUsedFt(id) + addFt <= ft(id) * 1.001;
+    };
+    var lbsOf = function (ids) {
+      return ids.reduce(function (t, id) {
+        return t + secLbs(id);
+      }, 0);
+    };
+    var overFt = function (id) {
+      return hasDens && secUsedFt(id) > ft(id) * 1.001;
+    };
+    groups.forEach(function (g) {
+      var tops = g[0].filter(function (id) {
+        return !off[id];
+      }), bots = g[1].filter(function (id) {
+        return !off[id];
+      });
+      if (!tops.length || !bots.length) return;
+      if (tops[0] === 'nt' && !(out.sec.nt && out.sec.nt.length)) return;
+      var guard = 0;
+      while ((lbsOf(tops) > lbsOf(bots) || tops.some(overFt)) && guard++ < 999) {
+        var best = null;
+        tops.forEach(function (tid) {
+          (out.sec[tid] || []).forEach(function (q) {
+            if (!(Number(q.head) > 0)) return;
+            var avg = avgOf(q.lsId), need = partFloorFt(1, avg || 700);
+            bots.forEach(function (bid) {
+              if (!mayJoin(bid, q.lsId) || !fits(bid, need)) return;
+              var score = (overFt(tid) ? 1e7 : 0) + avg + ((out.sec[bid] || []).some(function (dq) {
+                return dq.lsId === q.lsId;
+              }) ? 0.5 : 0) + Math.max(0, 1 - secUsedFt(bid) / ft(bid)) * 0.4;
+              if (!best || score > best.score) best = { q, bid, score };
+            });
+          });
+        });
+        if (!best) break;
+        best.q.head--;
+        addHead(best.bid, best.q.lsId);
+      }
+      if (tops.length === 1 && bots.length === 1 && lbsOf(tops) > lbsOf(bots) && (out.sec[tops[0]] || []).length && (out.sec[bots[0]] || []).length) {
+        var tFt = secUsedFt(tops[0]), bFt = secUsedFt(bots[0]);
+        if (tFt <= ft(bots[0]) * 1.001 && bFt <= ft(tops[0]) * 1.001) {
+          var tmp = out.sec[tops[0]];
+          out.sec[tops[0]] = out.sec[bots[0]];
+          out.sec[bots[0]] = tmp;
+        }
+      }
+    });
+    if (useGates && !fleetGates) {
+      [['mtf', 'mtr'], ['mbf', 'mbr']].forEach(function (pr) {
+        var fId = pr[0], rId = pr[1];
+        if (off[fId] || off[rId]) return;
+        var fP = out.sec[fId] || [], rP = out.sec[rId] || [];
+        if (fP.length === 1 && rP.length === 1 && fP[0].lsId === rP[0].lsId && fP[0].head > rP[0].head) {
+          var tot = fP[0].head + rP[0].head, r2 = Math.ceil(tot / 2);
+          if (!fits(rId, partFloorFt(r2 - rP[0].head, avgOf(rP[0].lsId) || 700))) return;
+          rP[0].head = r2;
+          fP[0].head = tot - r2;
+        }
+      });
+    }
+    return out;
+  }
+function potAutofill(list, pot, opts) {
+    opts = opts || {};
+    list = rowLots(list); // 3.41.2 #708: Autofill always uses each row as its own lot
+    pot = cleanPot(pot, list);
+    if (isPigs(pot)) return pigAutofill(list, pot, opts);
+    splitDecks(pot).forEach(function (b) {
+      if (pot.off[GATE_OF[b][0]] && pot.off[GATE_OF[b][1]]) pot.off[b] = true;
+    });
+var mode = opts.mode === 'rules' || opts.mode === 'saved' || opts.mode === 'spreadsheet' ? opts.mode : 'balanced', why = '';
+    var finish = function (res) {
+      if (res && res.pot) {
+        res.pot.useGates = !!pot.useGates;
+        if (pot.gates) res.pot.gates = pot.gates;
+res.pot.mixPairs = cleanMixPairs(opts.mixPairs || pot.mixPairs);
+        var eo = Object.assign({}, opts, { _blended: !!(res.blended > 0), _hasDensity: cattlePerFoot(700) != null });
+        enforceGravityAndBalance(res.pot, list, eo);
+        if (eo._mixPlaced && res.unplaced) res.unplaced = Math.max(0, res.unplaced - eo._mixPlaced);
+        if (eo._capDropped) {
+          res.unplaced = (res.unplaced || 0) + eo._capDropped;
+          (res.notes = res.notes || []).push(eo._capDropped + ' head would put a compartment over 100% of its floor space, so ' + (eo._capDropped === 1 ? 'it is' : 'they are') + ' not placed.');
+        }
+      }
+      return res;
+    };
+    if (mode === 'spreadsheet') { var sx = sheetAutofill(list, pot, opts); if (sx) return finish(sx); why = opts._why || ''; mode = 'balanced'; }
+    else if (mode === 'balanced' && opts.mode === 'balanced') { var sb = sheetSavedBlend(list, pot, opts); if (sb) return finish(sb); why = (opts._why || '').replace('the Balanced fill was used', 'the rules filled the chart'); } // 3.15 #326
+    BIAS_OVERRIDE = mode === 'rules' ? 0 : mode === 'saved' ? 100 : null;
+    try { var r = potAutofillRules(list, pot, opts, mode); if (r && r.notes && why) r.notes.unshift(why); return finish(r); } finally { BIAS_OVERRIDE = null; }
+  }
+function potAutofillRules(list, pot, opts, mode) {
+    var lots = (list || []).filter(function (s) { return isLivestock(s) && s.id && Number(s.head) > 0; });
+    if (!lots.length) return { error: 'Add a livestock entry with its # of head first.' };
+    var missing = lots.filter(function (s) { return !livestockMath(s).avgLbs; });
+    if (missing.length) return { error: 'Enter the weight and # of head on every livestock entry first (the floor space goes by weight a head).' };
+    var A = LOAD_RULES.auto || DEFAULT_LOAD_RULES.auto, notes = [];
+    var left = lots.map(function (s, i) {
+      return { s, n: Number(s.head), avg: livestockMath(s).avgLbs, i };
+    }), avgOf = {};
+    left.sort(function (a, b) {
+      return b.avg - a.avg || a.i - b.i;
+    });
+left.forEach(function (e) { avgOf[e.s.id] = e.avg; });
+    var allHead = left.reduce(function (t, e) { return t + e.n; }, 0), allLbs = left.reduce(function (t, e) { return t + e.n * e.avg; }, 0), avgAll = allHead ? allLbs / allHead : 0;
+    var off = Object.assign({}, pot.off), noseOn = pot.noseDeck !== false;
+    if (noseOn && A.noseTopMaxAvg && avgAll > A.noseTopMaxAvg && !opts.keepNose) {
+      noseOn = false; off.nt = true;
+      notes.push('Nose top not used: the average is about ' + fmtNum(Math.round(avgAll)) + ' lb a head, over ' + fmtNum(A.noseTopMaxAvg) + ' lb.');
+    }
+    var out = { noseDeck: noseOn, off: off, sec: {} };
+    // 11:07 PM: lots are never mixed, so each section holds one L- only; with exactly one L- saved, Autofill selects it in
+    // every usable section and puts the head counts in (0 where the head ran out).
+    var single = lots.length === 1 ? lots[0].id : null, k = 0;
+    var trFill = trailerOf(opts && opts.trailer);
+    (single ? ['nt', 'nb', 'bt', 'bb'] : ['nb', 'bb', 'mb', 'nt', 'bt']).forEach(function (id) {
+      if (off[id]) return;
+      while (k < left.length && !left[k].n) k++;
+      if (k >= left.length) { if (single) out.sec[id] = [{ lsId: single, head: 0 }]; return; }
+      var e = left[k], cap = floorCap(id, e.avg, trFill, out);
+      if (cap == null) cap = e.n;
+      var n = Math.min(e.n, cap);
+      if (noseOn && id === 'nt' && A.noseMinTop) n = Math.min(e.n, Math.max(n, A.noseMinTop)); // #130 (5)
+      if (noseOn && id === 'nb' && A.noseMinBottom) n = Math.min(e.n, Math.max(n, A.noseMinBottom));
+      if (n <= 0 && !single) return;
+      out.sec[id] = [{ lsId: e.s.id, head: n }]; e.n -= n; if (!e.n) k++;
+    });
+    var rest = left.filter(function (e) { return e.n > 0; });
+    var useT = !off.mt, useB = !off.mb && !out.sec.mb;
+    if (rest.length === 1 || (!rest.length && single)) {
+      var e1 = rest[0] || left[0], r = rest.length ? e1.n : 0;
+      var nB = useT && useB ? Math.ceil(r / 2) : useB ? r : 0, nT = useT ? r - nB : 0;
+      if (useB) out.sec.mb = [{ lsId: e1.s.id, head: nB }];
+      if (useT) out.sec.mt = [{ lsId: e1.s.id, head: nT }];
+      e1.n -= nB + nT;
+    } else if (rest.length > 1) {
+      // two or more lots left: one lot per centre deck (bottom first); anything else is reported as not placed
+      var decks = (useB ? ['mb'] : []).concat(useT ? ['mt'] : []);
+      decks.forEach(function (id, q) { var e2 = rest[q]; if (!e2) return; var n2 = e2.n; out.sec[id] = [{ lsId: e2.s.id, head: n2 }]; e2.n -= n2; });
+    }
+    var unplaced = left.reduce(function (t, e) { return t + e.n; }, 0), learned = 0;
+    // 3.10 #132: nudge toward the real loads like this one (one lot, everything placed); the rules stay in charge (see learnBlend)
+    if (lots.length === 1 && !unplaced && REAL_LOADS.length && !opts.noLearn) {
+      var ls1 = lots[0].id, av1 = avgOf[ls1], ids1 = SEC_IDS.filter(function (id) { return out.sec[id] && out.sec[id][0] && out.sec[id][0].lsId === ls1; });
+      var n1 = learnBlend(out, ids1, allHead, 'cattle', av1, function (c) {
+        var spill = 0;
+        ids1.forEach(function (id) {
+          if (off[id] || (id === 'nt' && !noseOn)) { spill += c[id]; c[id] = 0; }
+        });
+        if (noseOn && c.nt != null && c.nb != null) { // the nose minimums (#130 (5)) win
+          [['nt', A.noseMinTop], ['nb', A.noseMinBottom]].forEach(function (q) { if (!q[1] || c[q[0]] >= q[1]) return; var need = q[1] - c[q[0]];
+            ['mb', 'mt', 'bb', 'bt'].forEach(function (s2) { if (need > 0 && c[s2] > 0) { var k2 = Math.min(need, c[s2]); c[s2] -= k2; c[q[0]] += k2; need -= k2; } }); });
+        }
+        var cs = ['mb', 'mt'].filter(function (id) { return c[id] != null && !off[id]; });
+        if (spill && !cs.length) return null; // nowhere for the extra head: keep the rules' chart
+        for (var q2 = 0; spill > 0; q2++) { c[cs[q2 % cs.length]]++; spill--; }
+        return c;
+      });
+      learned = n1;
+      if (n1) notes.push(mode === 'saved' ? 'Followed ' + n1 + ' saved load' + (n1 === 1 ? '' : 's') + ' like this one; the floor space still applies.' : 'Nudged toward ' + n1 + ' real load' + (n1 === 1 ? '' : 's') + ' like this one (saved real load charts); the rules still apply.');
+    }
+    if (mode === 'saved' && !learned) notes.push('No saved load is close to this one yet (same type of stock, within 12% of the weight and 20% of the head), so the rules filled the chart.');
+    return { pot: out, unplaced: unplaced, notes: notes };
+  }
+var REAL_LOADS = [];
+function setRealLoads(list, canAll) { if (canAll != null) REAL_CAN_ALL = !!canAll; REAL_LOADS = Array.isArray(list) ? list.filter(function (c) { return c && !c.removed && c.sections; }) : []; return REAL_LOADS.length; }
+function similarReal(species, total, avgLb, classOnly) {
+    var all = REAL_LOADS.filter(function (c) {
+      if ((c.species === 'pigs') !== (species === 'pigs') || !(c.total > 0)) return false;
+      if (species === 'pigs') return Math.abs(c.total - total) <= 15;
+      return c.avgLb > 0 && avgLb > 0 && Math.abs(c.avgLb - avgLb) <= avgLb * 0.12 && Math.abs(c.total - total) <= total * 0.2;
+    });
+    // 3.12 #162: to the right of centre, prefer saved charts in the same weight class (fats over 1,550 lb, or not)
+    if (classOnly && species !== 'pigs') {
+      var same = all.filter(function (c) { return isFatAvg(c.avgLb) === isFatAvg(avgLb); });
+      if (same.length) return same;
+    }
+    return all;
+  }
+function roundTo(vals, ids, total) {
+    var out = {}, sum = 0, rest = [];
+    ids.forEach(function (id) { var v = Math.max(0, vals[id] || 0), f = Math.floor(v); out[id] = f; sum += f; rest.push([id, v - f]); });
+    rest.sort(function (a, b) { return b[1] - a[1]; });
+    for (var i = 0; sum < total && rest.length; i = (i + 1) % rest.length) { out[rest[i][0]]++; sum++; }
+    return out;
+  }
+function isFatAvg(avg) { return Number(avg) > 1550; }
+function savedBiasOf() {
+    if (BIAS_OVERRIDE != null) return BIAS_OVERRIDE; // 3.12.2 #164: the Load chart mode switch (Rules = 0, Saved = 100)
+    var b = (LOAD_RULES.auto || DEFAULT_LOAD_RULES.auto).savedBias;
+    if (b == null || !isFinite(Number(b))) return 50;
+    b = Math.round(Number(b)); return b < 0 ? 0 : b > 100 ? 100 : b;
+  }
+function blendWeight(n, bias) {
+    var base = Math.min(0.8, n / (n + 2));
+    if (bias == null || bias === 50) return base;
+    if (bias <= 50) return base * (bias / 50);
+    return base + (1 - base) * ((bias - 50) / 50);
+  }
+function learnBlend(out, ids, total, species, avgLb, fix) {
+    var bias = savedBiasOf();
+    if (bias === 0) return 0;
+    var like = similarReal(species, total, avgLb, bias > 50);
+    if (!like.length) return 0;
+    var share = {}, contrib = {};
+    ids.forEach(function (id) { share[id] = 0; contrib[id] = 0; });
+    like.forEach(function (c) {
+      var fat = species !== 'pigs' && isFatAvg(c.avgLb);
+      var dh = fat ? (Number(c.sections && c.sections.bt) || 0) : 0, den = c.total - dh;
+      if (!(den > 0)) den = c.total;
+      if (!(den > 0)) return;
+      ids.forEach(function (id) {
+        if (fat && id === 'bt') return; // #162: leave the doghouse number out of the saved-load influence on fats
+        share[id] += (Number(c.sections[id]) || 0) / den; contrib[id]++;
+      });
+    });
+    ids.forEach(function (id) { if (contrib[id]) share[id] /= contrib[id]; });
+    var w = blendWeight(like.length, bias), now = {}, want = {}, reserved = 0;
+    ids.forEach(function (id) { var p = out.sec[id] && out.sec[id][0]; now[id] = p ? Number(p.head) || 0 : 0; });
+    if (!contrib.bt && now.bt) reserved = now.bt;
+    var pool = total - reserved;
+    ids.forEach(function (id) { want[id] = contrib[id] ? now[id] + w * (share[id] * pool - now[id]) : now[id]; });
+    var next = fix(roundTo(want, ids, total));
+    if (!next) return 0;
+    var changed = false;
+    ids.forEach(function (id) { if (next[id] !== now[id]) changed = true; });
+    if (!changed) return like.length;
+    ids.forEach(function (id) { var p = out.sec[id] && out.sec[id][0]; if (p) p.head = next[id]; });
+    return like.length;
+  }
+function fmtNum(n) { return n == null ? '—' : Number(n).toLocaleString('en-CA'); }
+var POT_OPEN_SEC = '';
+if (typeof document !== 'undefined' && document.addEventListener && !document.__potPickBound) {
+    document.__potPickBound = true;
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      var b = t.closest('[data-pot-pickbtn]'), d = b ? null : t.closest('[data-pot-done]');
+      var node = b || d; if (!node) return;
+      var sec = node.getAttribute(b ? 'data-pot-pickbtn' : 'data-pot-done'), cell = node.closest('[data-sec]'), menu = cell ? cell.querySelector('[data-pot-menu]') : null;
+      if (!menu) return;
+      var open = b ? menu.hasAttribute('hidden') : false;
+      POT_OPEN_SEC = open ? sec : '';
+      [].forEach.call(document.querySelectorAll('[data-pot-menu]'), function (m) { if (m === menu && open) m.removeAttribute('hidden'); else m.setAttribute('hidden', ''); });
+      [].forEach.call(document.querySelectorAll('[data-pot-pickbtn]'), function (x) { x.setAttribute('aria-expanded', x === b && open ? 'true' : 'false'); });
+    });
+  }
+var REAL_CAN_ALL = false;
+(function () {
+    if (typeof document === 'undefined' || !document.addEventListener || document.__glClearOnEdit) return;
+    document.__glClearOnEdit = true;
+    var SEL = '[data-clear-edit], [data-pot-head], .ic-lot [data-k="head"], .ic-lot [data-k="per"], .ic-lot [data-k="total"], #ls-head, #ls-per'; // 3.12 #155 #156: + Total weight
+    function hit(t) { return t && t.matches && t.matches(SEL) && !t.disabled && !t.readOnly; }
+    function fire(t, type) { var ev; try { ev = new Event(type, { bubbles: true }); } catch (x) { ev = document.createEvent('Event'); ev.initEvent(type, true, true); } t.dispatchEvent(ev); }
+    document.addEventListener('focusin', function (e) { var t = e.target; if (!hit(t)) return; t.__glWas = t.value; t.__glTyped = false; if (t.value !== '') t.value = ''; }, true);
+    document.addEventListener('input', function (e) { var t = e.target; if (t && t.__glWas != null) t.__glTyped = true; }, true);
+    // before the page's own change handler reads it: an emptied box gets the old number back
+    document.addEventListener('change', function (e) { var t = e.target; if (t && t.__glWas != null && t.value === '' && t.__glWas !== '') t.value = t.__glWas; }, true);
+    document.addEventListener('focusout', function (e) {
+      var t = e.target; if (!t || t.__glWas == null) return; var was = t.__glWas, typed = t.__glTyped; t.__glWas = null;
+      if (t.value === '' && was !== '') { t.value = was; if (typed) { fire(t, 'input'); fire(t, 'change'); } }
+    }, true);
+  })();
+return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: POT_SECTIONS,enforceGravityAndBalance: enforceGravityAndBalance,cleanGates: cleanGates,splitDecks: splitDecks,secIdsOf: secIdsOf,secFeetOf: secFeetOf,GATE_OF: GATE_OF,isLivestock: isLivestock,livestockMath: livestockMath,lsLabel: lsLabel,cleanPot: cleanPot,rowLots: rowLots,headInPot: headInPot,potCheck: potCheck,pigCounts: pigCounts,isPigs: isPigs,PIG_IDS: PIG_IDS,DEFAULT_LOAD_RULES: DEFAULT_LOAD_RULES,setLoadRules: setLoadRules,potAutofill: potAutofill,aimPctOf: aimPctOf,sheetGoalHead: sheetGoalHead,setDensityData: setDensityData,cattlePerFoot: cattlePerFoot,setRealLoads: setRealLoads,similarReal: similarReal,totalLbs: totalLbs,secName: secName,blendWeight: blendWeight,savedBiasOf: savedBiasOf,isFatAvg: isFatAvg,get TRAILER() { return TRAILER; },get TWIDTH() { return TWIDTH; },COLORS: COLORS,trailerLimits: function () { return { noseFt: NOSE_FT, maxSkids: MAX_SKIDS, stackHigh: MAX_STACK, trailerFeet: TRAILER, widthFt: TWIDTH }; },walkPctOf: walkPctOf};
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var P = window.DispatchPlan, root = document.getElementById('gllc');
+  if (!P || !root) return;
+  var SEED_CATTLE = [[200,2],[250,1.8],[300,1.6],[350,1.4583214285714288],[400,1.35],[450,1.26],[500,1.19],[550,1.12],[600,1.06],[700,0.94],[800,0.84],[900,0.77],[1000,0.7],[1100,0.64],[1200,0.58],[1300,0.5268774193548388],[1400,0.49196385542168675],[1500,0.47],[1600,0.45],[1700,0.43],[1800,0.41],[1900,0.38],[2000,0.37]];
+  var FEET = { standard: { nt: 10, nb: 10, mt: 26, mb: 26, bt: 12, bb: 16 }, long: { nt: 10, nb: 10, mt: 23, mb: 23, bt: 15, bb: 19 } };
+  P.setDensityData({ trailers: [{ name: 'Standard' , nt: 10, nb: 10, mt: 26, mb: 26, bt: 12, bb: 16 }, { name: 'Long', nt: 10, nb: 10, mt: 23, mb: 23, bt: 15, bb: 19 }], cattle: SEED_CATTLE });
+
+  // Read-only snapshot of the Hub's saved real load charts (loadcharts/list, Dec 22 2026) and Load chart rules (settings/load-chart-rules).
+  // Used only to steer the Balanced fill, exactly as the Hub Load chart does. Nothing is shown, saved or stored.
+  var SAVED_LOADS = [{"species":"cattle","sections":{"nt":7,"nb":7,"mt":20,"mb":21,"bt":10,"bb":13},"total":78,"avgLb":745,"trailerType":"standard"},{"species":"cattle","sections":{"nt":0,"nb":6,"mt":19,"mb":19,"bt":8,"bb":11},"total":63,"avgLb":985,"trailerType":"standard"},{"species":"cattle","sections":{"nt":0,"nb":4,"mt":14,"mb":14,"bt":2,"bb":8},"total":42,"avgLb":1700,"trailerType":"standard"},{"species":"pigs","sections":{"p1":15,"p2":19,"p3":21,"p4":20,"p5":15,"p6":19,"p7":21,"p8":25,"p9":19,"p10":21},"total":195,"avgLb":null,"trailerType":"standard"},{"species":"pigs","sections":{"p1":15,"p2":21,"p3":23,"p4":21,"p5":15,"p6":20,"p7":22,"p8":26,"p9":20,"p10":22},"total":205,"avgLb":null,"trailerType":"standard"},{"species":"pigs","sections":{"p1":15,"p2":18,"p3":20,"p4":19,"p5":15,"p6":17,"p7":19,"p8":24,"p9":18,"p10":20},"total":185,"avgLb":null,"trailerType":"standard"},{"species":"pigs","sections":{"p1":14,"p2":16,"p3":18,"p4":17,"p5":14,"p6":15,"p7":17,"p8":22,"p9":15,"p10":17},"total":165,"avgLb":null,"trailerType":"standard"},{"species":"cattle","sections":{"nt":8,"nb":8,"mt":28,"mb":29,"bt":14,"bb":18},"total":105,"avgLb":590,"trailerType":"standard"},{"species":"cattle","sections":{"nt":9,"nb":9,"mt":26,"mb":27,"bt":12,"bb":17},"total":100,"avgLb":585,"trailerType":"standard"},{"species":"cattle","sections":{"nt":7,"nb":7,"mt":20,"mb":20,"bt":9,"bb":12},"total":75,"avgLb":781,"trailerType":"standard"}];
+  var LIVE_RULES = {"auto":{"noseTopMaxAvg":800,"noseMinTop":6,"noseMinBottom":6,"savedBias":100},"pigs":{"max":[15,19,21,20,15,19,21,25,19,21],"takeOrder":[6,7,9,10,8,5,1,4,3,2],"noseSkip":true,"noseSections":[1,5]}};
+  if (P.setLoadRules) P.setLoadRules(LIVE_RULES);
+  function pickSaved() { if (P.setRealLoads) P.setRealLoads(SAVED_LOADS.filter(function (c) { return (c.trailerType === 'long' ? 'long' : 'standard') === S.type; })); }
+  var COLORS = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a', '#e8741a', '#00838f', '#5d4037', '#37474f'];
+  var MAX_LOTS = 8;
+  var CATTLE_ORDER = ['nb', 'nt', 'bt', 'mt', 'mtf', 'mtr', 'mb', 'mbf', 'mbr', 'bb']; // loading order: bottom nose, top nose, doghouse, top (front, rear), bottom (front, rear), back end
+  var PIG_IDS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'];
+  var PIG_PRINT_ORDER = ['p9', 'p10', 'p5', 'p6', 'p7', 'p1', 'p4', 'p2', 'p3', 'p8']; // Print / PDF loading order: front bottom, rear bottom, nose bottom, front middle, rear middle, nose top, doghouse, front top, rear top, back end
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return Number(n).toLocaleString('en-CA'); }
+  function newLot(type) { return { head: '', per: '', total: '', last: 'per', type: type || 'Cattle' }; }
+  var S;
+  function reset() { S = { type: 'standard', useGates: false, topGate: false, bottomGate: false, shrink: false, shrinkPct: 4, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
+  reset();
+ function lotName(i) { var l = S.lots[i], n = l && l.name ? String(l.name).trim() : ''; return 'Lot ' + (n || (i + 1)); }
+  function setLotName(row, t) {
+    var i = +row.getAttribute('data-lot'); lotEdit(row, t);
+    [].forEach.call(root.querySelectorAll('[data-lot-name="' + i + '"]'), function (x) { x.textContent = lotName(i); });
+    drawMap();
+  }
+  function isPig(l) { return !!l && l.type === 'Pigs'; }
+  function pigs() { return isPig(S.lots[0]); }
+  function trailerName() { return S.type === 'long' ? 'Long' : 'Standard'; }
+  function typeLabel() { return S.type === 'long' ? "19' TRI/QUAD" : "15' TRI"; }
+  function relink(l) {
+    var h = Number(l.head) > 0 ? Math.round(Number(l.head)) : 0;
+    if (l.last === 'total') l.per = h && Number(l.total) > 0 ? String(Math.round(Number(l.total) / h)) : '';
+    else l.total = h && Number(l.per) > 0 ? String(Math.round(h * Number(l.per))) : '';
+  }
+  function basePot() {
+    var b = { noseDeck: !S.userOff.nt, useGates: !!S.useGates && !pigs(), mixPairs: S.mixPairs.slice(), off: Object.assign({}, S.userOff), sec: {} };
+    if (!pigs() && S.topGate !== S.bottomGate) b.gates = S.topGate ? { mt: [50, 50] } : { mb: [50, 50] };
+    if (pigs()) { b.species = 'pigs'; b.off = {}; }
+    return b;
+  }
+  function lotList() {
+    var pg = pigs();
+    return S.lots.map(function (l, i) {
+      var head = Number(l.head) > 0 ? Math.round(Number(l.head)) : null, per = Number(l.per) > 0 ? Number(l.per) : null, tot = Number(l.total) > 0 ? Math.round(Number(l.total)) : null;
+      if (S.shrink) { per = per ? per * keepPart() : null; tot = tot ? Math.round(tot * keepPart()) : null; }
+      return { id: 'calc' + (i + 1), kind: 'livestock', livestockType: l.type, head: head, weight: l.last === 'total' ? (head ? tot : null) : head && per ? Math.round(head * per) : null, weightUnit: 'lb', color: COLORS[i % COLORS.length], _pig: isPig(l), _i: i, lotLabel: lotName(i) };
+    }).filter(function (o) { return o._pig === pg; });
+  }
+  function goalHeadNow() {
+    var lot = S.lots[0]; if (pigs() || !lot) return null;
+   var per = Number(lot.per); if (!(per > 0)) return null;
+    if (S.shrink) per = per * keepPart();
+    return P.sheetGoalHead({ trailer: trailerName(), pot: basePot(), avgLb: per, aimPct: S.goal });
+  }
+  function applyGoalHead() {
+    var n = goalHeadNow(), lot = S.lots[0]; if (n == null || !lot) return false;
+    lot.head = lot.autohead = String(n); lot.last = 'per';
+    if (Number(lot.per) > 0) lot.total = String(Math.round(n * Number(lot.per)));
+    return true;
+  }
+  function clampShrink(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 4; return Math.max(0, Math.min(20, Math.round(n * 10) / 10)); }
+function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps keepPart()
+  function clampGoal(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 90; return Math.max(1, Math.min(100, Math.round(n))); }
+  // ---------- fill (same call the Hub Load chart makes, Balanced mode, no saved loads) ----------
+  function fill() {
+    pickSaved();
+    var list = lotList();
+    var a = P.potAutofill(list, basePot(), { keepNose: true, mode: 'balanced', trailer: trailerName(), aimPct: S.goal, useGates: !!S.useGates && !pigs(), mixPairs: S.mixPairs.slice(), noLearn: false });
+    if (a && a.pot) { S.pot = a.pot; S.unplaced = a.unplaced || 0; spreadAll(list); }
+    else { S.pot = basePot(); S.unplaced = 0; }
+  }
+  // No hard caps: if the normal fill left head off the chart, spread 100% of every lot's head across the open
+  // compartments in proportion to each one's capacity (cattle: floor feet; pigs: the pen's max). Largest-remainder rounding.
+    function spreadAll(list) {
+    var pot = S.pot, lots = list.filter(function (s) { return s.head > 0; });
+    if (!pot || !pot.sec || !lots.length) return;
+    var pg = pigs(), off = pot.off || {}, maxes = (LIVE_RULES.pigs && LIVE_RULES.pigs.max) || [];
+    var open = secIds().filter(function (id) {
+      if (pg) return true;
+      var base = /^(mt|mb|bt)[fr]$/.test(id) ? id.slice(0, 2) : null;
+      if ((id === 'nt') && pot.noseDeck === false) return false;
+      return !(off[id] || S.userOff[id] || (base && (off[base] || S.userOff[base])));
+    }).map(function (id) { return { id: id, cap: pg ? (maxes[PIG_IDS.indexOf(id)] || 0) : feetOf(id) }; }).filter(function (o) { return o.cap > 0; });
+    if (!open.length) { S.unplaced = 0; return; }
+    function canMix(a, b) {
+      return a === b || S.mixPairs.some(function (pr) { return (pr[0] === a && pr[1] === b) || (pr[0] === b && pr[1] === a); });
+    }
+    function addTo(id, lsId, n) {
+      if (!(n > 0)) return;
+      var arr = (pot.sec[id] = pot.sec[id] || []);
+      var hit = arr.find(function (q) { return q && q.lsId === lsId; });
+      if (hit) hit.head = (Number(hit.head) || 0) + n;
+      else arr.push({ lsId: lsId, head: n });
+    }
+    // Bottom first: when leftover head has to go over what fits, the extra goes on the bottom deck, so the top never
+    // ends up with more head than the bottom because of it. Only the leftover head moves. (Cattle, one lot.)
+    function extraToBottom(lsId, targets, share) {
+      var extra = {}; share.forEach(function (x) { extra[targets[x.k].id] = x.n; });
+      function headIn(id) { return (pot.sec[id] || []).reduce(function (t, q) { return t + (q && q.lsId === lsId ? Number(q.head) || 0 : 0); }, 0); }
+      function total(ids) { return ids.reduce(function (t, id) { return t + headIn(id); }, 0); }
+      function fullness(id) { return headIn(id) / feetOf(id); }
+      [[['nt'], ['nb']], [['mt', 'mtf', 'mtr'], ['mb', 'mbf', 'mbr']], [['bt', 'btf', 'btr'], ['bb']]].forEach(function (pair) {
+        var isOpen = function (id) { return targets.some(function (o) { return o.id === id; }); };
+        var tops = pair[0].filter(isOpen), bots = pair[1].filter(isOpen);
+        while (tops.length && bots.length && total(tops) > total(bots)) {
+          var from = tops.filter(function (id) { return extra[id] > 0; }).sort(function (a, b) { return fullness(b) - fullness(a); })[0];
+          if (!from) return;
+          var to = bots.slice().sort(function (a, b) { return fullness(a) - fullness(b); })[0];
+          addTo(to, lsId, 1); extra[from]--;
+          pot.sec[from].forEach(function (q) { if (q && q.lsId === lsId) q.head = Number(q.head) - 1; });
+        }
+      });
+    }
+    lots.forEach(function (s) {
+      var placed = 0;
+      Object.keys(pot.sec).forEach(function (id) {
+        (pot.sec[id] || []).forEach(function (q) { if (q && q.lsId === s.id) placed += Number(q.head) || 0; });
+      });
+      var rem = s.head - placed;
+      if (rem <= 0) return;
+      var targets = open.filter(function (o) { return (pot.sec[o.id] || []).some(function (q) { return q && q.lsId === s.id && Number(q.head) > 0; }); });
+      if (!targets.length) targets = open.filter(function (o) { return !(pot.sec[o.id] || []).some(function (q) { return q && Number(q.head) > 0; }); }).slice(0, 1);
+      if (!targets.length) targets = open.filter(function (o) { return (pot.sec[o.id] || []).every(function (q) { return !q || !(Number(q.head) > 0) || canMix(s.id, q.lsId); }); });
+      if (!targets.length) targets = open.slice().sort(function (a, b) {
+        var ha = (pot.sec[a.id] || []).reduce(function (t, q) { return t + (Number(q && q.head) || 0); }, 0);
+        var hb = (pot.sec[b.id] || []).reduce(function (t, q) { return t + (Number(q && q.head) || 0); }, 0);
+        return ha - hb;
+      }).slice(0, 1);
+      var capSum = targets.reduce(function (t, o) { return t + o.cap; }, 0);
+      var share = targets.map(function (o, k) { var exact = rem * o.cap / capSum; return { k: k, n: Math.floor(exact), r: exact - Math.floor(exact) }; });
+      var left = rem - share.reduce(function (t, x) { return t + x.n; }, 0);
+      share.slice().sort(function (x, y) { return y.r - x.r || x.k - y.k; }).forEach(function (x) { if (left > 0) { x.n++; left--; } });
+      share.forEach(function (x) { addTo(targets[x.k].id, s.id, x.n); });
+      if (!pg && lots.length === 1) extraToBottom(s.id, targets, share);
+    });
+            Object.keys(pot.sec).forEach(function (id) {
+      pot.sec[id] = (pot.sec[id] || []).filter(function (q) { return q && Number(q.head) > 0; });
+    });
+    S.unplaced = 0;
+  }
+  // No autofill on multi-lot loads (more than one lot on the chart) — the user places each lot by hand.
+  function isMulti() { return lotList().length > 1; }
+  function autoAgain() { if (!isMulti()) { S.auto = true; S.manual = false; } } // multi-lot: keep the hand placement
+  function ensurePot() {
+    var list = lotList();
+    if (list.length > 1) {
+      if (!S.wasMulti && !S.manual) S.pot = null; // just became multi-lot from an auto-filled chart: start empty
+      S.wasMulti = true; S.unplaced = 0;
+      var b = basePot();
+      S.pot = P.cleanPot(Object.assign({}, S.pot || b, { noseDeck: b.noseDeck, useGates: b.useGates, gates: b.gates, mixPairs: b.mixPairs, off: b.off, species: b.species, sec: (S.pot && S.pot.sec) || {} }), list);
+      if (!S.pot.sec) S.pot.sec = {};
+      return;
+    }
+    if (S.wasMulti) { S.wasMulti = false; S.auto = true; S.manual = false; } // back to one lot: autofill resumes
+    if (S.auto || !S.pot) { fill(); } else { S.pot = P.cleanPot(S.pot, list); }
+  }
+  function renumberPot(r) { // a lot was removed at index r: drop its parts and shift later lots' ids down (calcN = lot N)
+    if (!S.pot || !S.pot.sec) return;
+    var gone = 'calc' + (r + 1);
+    Object.keys(S.pot.sec).forEach(function (id) {
+      S.pot.sec[id] = (S.pot.sec[id] || []).filter(function (q) { return q && q.lsId !== gone; }).map(function (q) {
+        var n = /^calc(\d+)$/.exec(q.lsId); return n && +n[1] > r + 1 ? { lsId: 'calc' + (+n[1] - 1), head: q.head } : q;
+      });
+    });
+  }
+
+  // ---------- render ----------
+  function lotHtml() {
+    var pg = pigs();
+    return S.lots.map(function (l, i) {
+      var pig = isPig(l);
+      var mix = (!pig && !pg && S.lots.length > 1) ? '<div class="gllc-mix"><span>Allow mixing with:</span>' + S.lots.map(function (_, j) {
+        if (j === i || isPig(S.lots[j])) return '';
+        var a = 'calc' + (Math.min(i, j) + 1), b = 'calc' + (Math.max(i, j) + 1);
+        var on = S.mixPairs.some(function (pr) { return pr[0] === a && pr[1] === b; });
+        return '<label><input type="checkbox" data-mix-a="' + a + '" data-mix-b="' + b + '"' + (on ? ' checked' : '') + '><i style="background:' + COLORS[j % COLORS.length] + '"></i><span data-lot-name="' + j + '">' + esc(lotName(j)) + '</span></label>';
+      }).join('') + '</div>' : '';
+      return '<div class="gllc-lot" data-lot="' + i + '" style="border-left-color:' + COLORS[i % COLORS.length] + '">' +
+        '<div class="gllc-lot-head"><b>Lot</b><input type="text" data-k="name" maxlength="15" aria-label="Lot number" style="width:7em;min-height:32px;padding:4px 8px;font:inherit;font-size:16px;font-weight:700;border:1px solid #9aa5ad;border-radius:9px" value="' + esc(l.name || (i + 1)) + '">' +
+        (S.lots.length > 1 ? '<button type="button" class="gllc-btn gllc-ghost gllc-small" data-rm="' + i + '">Remove</button>' : '') + '</div>' +
+        '<label class="gllc-field"><span># of head</span><input type="number" inputmode="numeric" min="0" max="999" step="1" data-k="head" value="' + esc(l.head) + '"></label>' +
+        (pig ? '' : '<label class="gllc-field"><span>Weight per head (lb)</span><input type="number" inputmode="numeric" min="0" step="1" data-k="per" value="' + esc(l.per) + '"></label>' +
+          '<label class="gllc-field"><span>Total weight (lb)</span><input type="number" inputmode="numeric" min="0" step="1" data-k="total" value="' + esc(l.total) + '"></label>') +
+        mix + '</div>';
+    }).join('');
+  }
+  function draw() {
+    var pg = pigs();
+    root.innerHTML = '<div class="gllc-card gllc-screen">' +
+      '<div class="gllc-title"><h2 class="gllc-h">Load calculator</h2><select data-opt="species" aria-label="Type of livestock"><option' + (pg ? '' : ' selected') + '>Cattle</option><option' + (pg ? ' selected' : '') + '>Pigs</option></select></div>' +
+      '<div class="gllc-opts" role="group" aria-label="Trailer options">' +
+        '<label><input type="checkbox" data-opt="standard"' + (S.type === 'standard' ? ' checked' : '') + '> 15\' TRI</label>' +
+        '<label><input type="checkbox" data-opt="long"' + (S.type === 'long' ? ' checked' : '') + '> 19\' TRI/QUAD</label>' +
+        (pg ? '' : '<label><input type="checkbox" data-opt="topgate"' + (S.topGate ? ' checked' : '') + '> Split Top</label>' +
+        '<label><input type="checkbox" data-opt="bottomgate"' + (S.bottomGate ? ' checked' : '') + '> Split Belly</label>' +
+        '<span class="gllc-from"><select data-opt="shrink" aria-label="Weight type"><option value="mart"' + (S.shrink ? '' : ' selected') + '>Auction Mart</option><option value="feedlot"' + (S.shrink ? ' selected' : '') + '>Feedlot</option></select>' +
+          (S.shrink ? '<label><input type="number" inputmode="decimal" data-opt="shrinkpct" min="0" max="20" step="0.1" value="' + S.shrinkPct + '"> % shrink</label>' : '') + '</span>') +
+      '</div>' +
+      '<div class="gllc-lots">' + lotHtml() + '</div>' +
+      '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
+        '<button type="button" class="gllc-btn gllc-ghost" data-clear>Start over</button>' +
+        '<button type="button" class="gllc-btn gllc-ghost" data-print>Print / PDF</button>' +
+        '<button type="button" class="gllc-btn gllc-ghost" data-share-pic>Share picture</button>' +
+        (S.manual ? '<button type="button" class="gllc-link" data-reset-split>Reset split</button>' : '') + '</div>' +
+      '</div>' +
+      '<div class="gllc-card gllc-map" id="gllc-map"></div>' +
+      '<div class="gllc-print" id="gllc-print"></div>';
+    drawMap();
+  }
+  function secIds() {
+    if (pigs()) return PIG_IDS;
+    var sp = [], out = []; if (S.topGate) sp.push('mt'); if (S.bottomGate) sp.push('mb');
+    ['nt', 'nb', 'mt', 'mb', 'bt', 'bb'].forEach(function (id) { if (sp.indexOf(id) >= 0) out.push(id + 'f', id + 'r'); else out.push(id); });
+    return out;
+  }
+  function isOff(id) { var pot = S.pot || {}; if (pigs()) return false; if (id === 'nt' && pot.noseDeck === false) return true; return !!(pot.off && pot.off[id]); }
+  function cellHtml(id, extra, list, chk, interactive) {
+    var pot = S.pot, parts = (pot.sec[id] || []).filter(function (q) { return q && q.lsId; }), c = chk.sec[id] || { head: 0, lbs: 0 };
+    var off = isOff(id), byId = {}; list.forEach(function (s) { byId[s.id] = s; });
+    var first = parts[0] && byId[parts[0].lsId], col = first ? first.color : '';
+    var style = col && parts.some(function (q) { return Number(q.head) > 0; }) ? ' style="border-color:' + col + ';background:' + col + '1f"' : '';
+    var inner = '';
+    if (interactive) {
+      if (list.length > 1) {
+        parts.forEach(function (q, j) {
+          var e = byId[q.lsId]; if (!e) return;
+          inner += '<div class="gllc-part" style="border-left:5px solid ' + e.color + '"><select data-sec-lot="' + id + '" data-part="' + j + '" aria-label="' + esc(P.secName(id)) + ': lot"' + (off ? ' disabled' : '') + '>' +
+            list.map(function (s) { return '<option value="' + s.id + '"' + (s.id === q.lsId ? ' selected' : '') + '>' + esc(lotName(s._i)) + '</option>'; }).join('') + '</select>' +
+            '<input type="number" data-sec-head="' + id + '" data-part="' + j + '" min="0" max="999" step="1" inputmode="numeric" placeholder="head" aria-label="' + esc(P.secName(id)) + ': # of head" value="' + esc(q.head != null ? q.head : '') + '"' + (off ? ' disabled' : '') + '></div>';
+        });
+        if (!off && parts.length < list.length) {
+          var used = {}; parts.forEach(function (q) { used[q.lsId] = 1; });
+          var nxt = list.filter(function (s) { return !used[s.id]; })[0];
+          inner += '<div class="gllc-part gllc-part-new"><select data-sec-new="' + id + '" aria-label="' + esc(P.secName(id)) + ': add lot"><option value="">+ lot</option>' +
+            list.filter(function (s) { return !used[s.id]; }).map(function (s) { return '<option value="' + s.id + '">' + esc(lotName(s._i)) + '</option>'; }).join('') + '</select></div>';
+        }
+      } else {
+        var q0 = parts[0];
+        inner += '<input type="number" class="gllc-head" data-sec-head="' + id + '" data-part="0" min="0" max="999" step="1" inputmode="numeric" placeholder="head" aria-label="' + esc(P.secName(id)) + ': # of head" value="' + esc(q0 && q0.head != null ? q0.head : '') + '"' + (off && !(id === 'nt') ? ' disabled' : off ? ' disabled' : '') + '>';
+      }
+      if (!pigs() && !off && (parts.length === 1 || list.length === 1)) {
+        var hl = byId[parts.length ? parts[0].lsId : list[0].id], hm = hl && P.livestockMath(hl);
+        var hd = hm && hm.avgLbs ? P.cattlePerFoot(hm.avgLbs) : 0;
+        if (hd > 0) inner += '<div style="font-size:.7rem;font-weight:400;text-align:center;color:var(--sub)">' + S.goal + '% = ' + Math.floor(feetOf(id) * hd * (S.goal + 0.49) / 100) + ' head</div>';
+      }
+      if (!pigs()) inner += '<label class="gllc-off"><input type="checkbox" data-sec-off="' + id + '"' + (off ? ' checked' : '') + '> Do not use</label>';
+    } else {
+      inner = parts.filter(function (q) { return Number(q.head) > 0; }).sort(function (a, b) { return Number(String(a.lsId).replace(/^calc/, '')) - Number(String(b.lsId).replace(/^calc/, '')); }).map(function (q) { var e = byId[q.lsId]; return '<div class="gllc-pline">' + (list.length > 1 && e ? '<i style="background:' + e.color + '"></i>' : '') + '<b>' + q.head + '</b> head' + (list.length > 1 && e ? '<div style="font-size:.75rem">' + esc(lotName(e._i)) + '</div>' : '') + '</div>'; }).join('') || '<span class="gllc-empty">' + (off ? 'Do not use' : '—') + '</span>';
+    }
+    var pct = null;
+    if (!pigs() && c.head > 0 && c.lbs > 0) pct = pctOf(id, parts, byId);
+    var over = pct != null && pct > 100;
+    var wt = c.head && !pigs() ? '<div class="gllc-wt">≈' + fmt(c.lbs) + ' lb' + (pct != null ? ' <span class="gllc-pct' + (over ? ' is-over' : '') + '">' + pct + '%</span>' : '') + '</div>' : (pigs() && c.limit != null && interactive ? '' : '');
+    return { html: '<div class="gllc-cell' + (extra ? ' ' + extra : '') + (off ? ' is-off' : '') + (c.over || c.unused ? ' is-over' : '') + (over ? ' is-dens-over' : '') + '" data-sec="' + id + '"' + style + '><div class="gllc-name">' + esc(P.secName(id)) + '</div>' + inner + wt + '</div>', over: over };
+  }
+  function feetOf(id) {
+    var f = FEET[S.type], base = /^(mt|mb|bt)[fr]$/.test(id) ? id.slice(0, 2) : id;
+    return (f[base] || 0) * (/^(mt|mb|bt)[fr]$/.test(id) ? 0.5 : 1);
+  }
+  function pctOf(id, parts, byId) {
+    var ft = feetOf(id); if (!(ft > 0)) return null;
+    var used = 0, any = false;
+    parts.forEach(function (q) { var h = Number(q.head) || 0; if (h <= 0) return; var e = byId[q.lsId]; var m = e ? P.livestockMath(e) : null; var avg = m && m.avgLbs; if (!(avg > 0)) return; var d = P.cattlePerFoot(avg); if (d > 0) { used += h / d; any = true; } });
+    return any ? Math.round(used / ft * 100) : null;
+  }
+  function diagramHtml(list, interactive) {
+    var chk = P.potCheck(list, S.pot), over = [], cells = {};
+    secIds().forEach(function (id) { var c = cellHtml(id, '', list, chk, interactive); cells[id] = c.html; if (c.over) over.push(P.secName(id)); });
+    var wheels = '<div class="gllc-wheels" aria-hidden="true"><i></i><i></i><i></i></div>';
+    var body;
+    if (pigs()) {
+      body = '<div class="gllc-pigdb" data-shape="drop-belly"><div class="gllc-pigdb-grid"><div class="gllc-pigdb-body" aria-hidden="true"></div><div class="gllc-pigdb-belly" aria-hidden="true"></div>' +
+        cell('p1', 'pg-r2 pg-c1') + cell('p2', 'pg-r2 pg-c2') + cell('p3', 'pg-r2 pg-c3') + cell('p4', 'pg-r2 pg-c4') + cell('p5', 'pg-r3 pg-c1') + cell('p6', 'pg-r3 pg-c2') + cell('p7', 'pg-r3 pg-c3') + cell('p8', 'pg-r3 pg-c4') + cell('p9', 'pg-r4 pg-c2') + cell('p10', 'pg-r4 pg-c3') +
+        '<div class="gllc-wheels gllc-pigdb-wheels" aria-hidden="true"><i></i><i></i><i></i></div></div></div>';
+    } else {
+      var g = S.topGate || S.bottomGate;
+      var mid = g ? '<div class="gllc-sec mid"><div class="gllc-grow">' + (S.topGate ? cells.mtf + cells.mtr : cells.mt) + '</div><div class="gllc-grow belly">' + (S.bottomGate ? cells.mbf + cells.mbr : cells.mb) + '</div></div>' : '<div class="gllc-sec mid">' + cells.mt + cells.mb + '</div>';
+      body = '<div class="gllc-pot"><div class="gllc-body' + (g ? ' has-gates' : '') + '"><div class="gllc-sec nose">' + cells.nt + cells.nb + '</div>' + mid +
+        '<div class="gllc-sec back">' + cells.bt + cells.bb + wheels + '</div></div></div>';
+    }
+    function cell(id, cls) { return cells[id].replace('class="gllc-cell', 'class="gllc-cell ' + cls); }
+    var L = chk.limits;
+    var basis = pigs() ? 'Load ' + fmt(L.total) + ' head · a full load is ' + fmt(L.full) + ' head · pigs go by head count'
+      : 'Load ' + fmt(L.total) + ' lb' + (S.pot.noseDeck === false ? ' · nose deck not used' : '');
+    return { body: body, basis: basis, over: over, warns: chk.warns || [] };
+  }
+  function drawMap() {
+    ensurePot();
+    var list = lotList(), box = root.querySelector('#gllc-map'); if (!box) return;
+    var d = diagramHtml(list, true);
+    var msgs = [], wmSrc = root.getAttribute('data-logo') || '';
+    var wm = wmSrc ? '<div class="gllc-wm" aria-hidden="true"><img src="' + wmSrc + '" alt="" draggable="false"></div>' : '';
+    if (d.over.length) msgs.push('Over 100% of the floor space: ' + d.over.join(', ') + '.');
+    d.warns.forEach(function (w) { msgs.push(w); });
+    box.innerHTML = '<p class="gllc-basis">' + esc(d.basis) + '</p>' +
+      (msgs.length ? '<p class="gllc-warn">' + msgs.map(esc).join(' ') + '</p>' : '') + '<div class="gllc-wmwrap">' + d.body + wm + '</div>' +
+      '<p class="gllc-note">Estimate only — use your head.</p>' +
+      '<p class="gllc-note">Percentages are based on a combination of published sq. ft. guidelines, not personal opinion. Heavy cattle can be loaded tighter. Using shrunk weights on Heavy cattle yields better results. This isn’t a tool to tell you HOW to load cattle; it’s a tool to make a diagram. There are no safeties built into this app, so use the one between your ears. Drivers are responsible for the wellbeing of livestock and have the right to say no.</p>';
+    var rb = root.querySelector('[data-reset-split]'); if (!!rb !== !!S.manual) { draw(); }
+  }
+
+  // ---------- events ----------
+  function lotEdit(row, t) {
+    var l = S.lots[+row.getAttribute('data-lot')], k = t.getAttribute('data-k'); if (!l) return;
+    l[k] = t.value;
+    if (k === 'per' || k === 'total') l.last = k;
+    if (k === 'head' || k === 'per' || k === 'total') {
+      relink(l);
+      var other = row.querySelector('[data-k="' + (l.last === 'total' ? 'per' : 'total') + '"]');
+      if (other && other !== document.activeElement) other.value = l.last === 'total' ? l.per : l.total;
+    }
+  }
+  function setManual() { S.auto = false; S.manual = true; S.unplaced = 0; }
+  function readCell(id) {
+    var cell = root.querySelector('#gllc-map [data-sec="' + id + '"]'), out = [], list = lotList();
+    if (!cell) return out;
+    [].forEach.call(cell.querySelectorAll('[data-sec-head]'), function (inp) {
+      var j = inp.getAttribute('data-part'), sel = cell.querySelector('select[data-sec-lot][data-part="' + j + '"]');
+      var ls = sel ? sel.value : (list[0] && list[0].id);
+      if (!ls || inp.value === '') return;
+      out.push({ lsId: ls, head: Math.max(0, Math.round(Number(inp.value) || 0)) });
+    });
+    return out;
+  }
+  function applyCell(id) { if (!S.pot) S.pot = basePot(); if (!S.pot.sec) S.pot.sec = {}; var ps = readCell(id); if (ps.length) S.pot.sec[id] = ps; else delete S.pot.sec[id]; setManual(); }
+  root.addEventListener('input', function (e) {
+    var t = e.target, lot = t.closest('[data-lot]');
+    if (lot && t.getAttribute('data-k') === 'name') { setLotName(lot, t); return; }
+    if (lot && t.getAttribute('data-k')) { lotEdit(lot, t); autoAgain(); drawMap(); return; }
+    if (t.hasAttribute('data-sec-head')) { applyCell(t.getAttribute('data-sec-head')); manualNote(); liveMap(); }
+  });
+  root.addEventListener('change', function (e) {
+    var t = e.target, lot = t.closest('[data-lot]');
+    if (t.hasAttribute('data-opt')) {
+      var o = t.getAttribute('data-opt');
+      if (o === 'species') { S.lots.forEach(function (l) { l.type = t.value === 'Pigs' ? 'Pigs' : 'Cattle'; }); S.pot = null; } // one type for the whole load
+      else if (o === 'standard') S.type = 'standard';
+      else if (o === 'long') S.type = 'long';
+      else if (o === 'topgate' || o === 'bottomgate') { S[o === 'topgate' ? 'topGate' : 'bottomGate'] = t.checked; S.useGates = S.topGate || S.bottomGate; }
+      else if (o === 'shrink') { S.shrink = t.value === 'feedlot'; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
+      else if (o === 'shrinkpct') { S.shrinkPct = clampShrink(t.value); if (S.shrink && S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
+      if (!isMulti()) { S.auto = true; S.manual = false; S.pot = null; } draw(); return; // multi-lot: ensurePot re-applies the options to the hand placement
+    }
+    if (lot && t.getAttribute('data-k') === 'name') { if (!t.value.trim()) t.value = +lot.getAttribute('data-lot') + 1; return; }
+    if (lot && t.getAttribute('data-k')) {
+      lotEdit(lot, t);
+      var L = S.lots[+lot.getAttribute('data-lot')];
+      var usedGoal = L && !pigs() && t.getAttribute('data-k') !== 'head' && !(Number(L.head) > 0) && applyGoalHead();
+      autoAgain(); if (usedGoal) draw(); else { drawMap(); var rb = root.querySelector('[data-reset-split]'); if (rb) draw(); }
+      return;
+    }
+    if (t.hasAttribute('data-mix-a')) {
+      var a = t.getAttribute('data-mix-a'), b = t.getAttribute('data-mix-b');
+      S.mixPairs = S.mixPairs.filter(function (pr) { return !(pr[0] === a && pr[1] === b); });
+      if (t.checked) S.mixPairs.push([a, b]);
+      autoAgain(); drawMap(); return;
+    }
+    if (t.hasAttribute('data-sec-off')) { var id = t.getAttribute('data-sec-off'); if (t.checked) S.userOff[id] = true; else delete S.userOff[id]; if (S.pot) S.pot.off = Object.assign({}, S.userOff); autoAgain(); drawMap(); return; }
+    if (t.hasAttribute('data-sec-head')) { applyCell(t.getAttribute('data-sec-head')); drawMapKeep(t); return; }
+    if (t.hasAttribute('data-sec-lot')) { applyCell(t.getAttribute('data-sec-lot')); drawMap(); return; }
+    if (t.hasAttribute('data-sec-new')) {
+      var sid = t.getAttribute('data-sec-new'); if (!t.value) return;
+      if (!S.pot) S.pot = basePot(); if (!S.pot.sec) S.pot.sec = {};
+      S.pot.sec[sid] = (S.pot.sec[sid] || []).concat([{ lsId: t.value, head: null }]); setManual(); drawMap(); return;
+    }
+  });
+  function liveMap() { // update weights and percentages without touching the box being typed in
+    var d = diagramHtml(lotList(), true), tmp = document.createElement('div');
+    tmp.innerHTML = d.body;
+    [].forEach.call(root.querySelectorAll('#gllc-map [data-sec]'), function (cell) {
+      var n = tmp.querySelector('[data-sec="' + cell.getAttribute('data-sec') + '"]'); if (!n) return;
+      var was = cell.querySelector('.gllc-wt'), now = n.querySelector('.gllc-wt');
+      if (was) was.remove();
+      if (now) cell.appendChild(now);
+      cell.className = n.className;
+      cell.setAttribute('style', n.getAttribute('style') || '');
+    });
+    var basis = root.querySelector('#gllc-map .gllc-basis');
+    if (basis) basis.textContent = d.basis;
+  }
+  function refocus(t) {
+    var sel = '#gllc-map [data-sec-head="' + t.getAttribute('data-sec-head') + '"][data-part="' + t.getAttribute('data-part') + '"]';
+    setTimeout(function () { var a = document.activeElement; if (a && a.hasAttribute && a.hasAttribute('data-sec-head')) return; }, 0);
+  }
+  function drawMapKeep(t) { // redraw after a hand edit but keep the box being edited focused
+    var id = t.getAttribute('data-sec-head'), part = t.getAttribute('data-part'), focused = document.activeElement === t;
+    var start = focused ? t.selectionStart : null;
+    drawMap();
+    if (!focused) return;
+    var n = root.querySelector('#gllc-map [data-sec-head="' + id + '"][data-part="' + part + '"]');
+    if (n) { try { n.focus({ preventScroll: true }); if (start != null) n.setSelectionRange(start, start); } catch (e) { } }
+  }
+  function manualNote() { // show the subtle Reset split link without redrawing the box being typed in
+    if (!S.manual || root.querySelector('[data-reset-split]')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'gllc-link'; b.setAttribute('data-reset-split', ''); b.textContent = 'Reset split';
+    var bar = root.querySelector('.gllc-btns'); if (bar) bar.appendChild(b);
+  }
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-add-lot')) { S.lots.push(newLot(pigs() ? 'Pigs' : 'Cattle')); autoAgain(); draw(); return; }
+    if (b.hasAttribute('data-rm')) { var ri = +b.getAttribute('data-rm'); renumberPot(ri); S.lots.splice(ri, 1); S.mixPairs = []; if (S.pot) S.pot.mixPairs = []; autoAgain(); draw(); return; }
+    if (b.hasAttribute('data-clear')) { reset(); draw(); return; }
+    if (b.hasAttribute('data-reset-split')) { if (isMulti()) S.pot = basePot(); S.auto = true; S.manual = false; draw(); return; } // multi-lot: empty chart, no autofill
+    if (b.hasAttribute('data-print')) { if (isMobile()) drawPreview(); else printIt(); return; }
+    if (b.hasAttribute('data-pv-back')) { closePreview(); draw(); afterSwitch(); return; }
+    if (b.hasAttribute('data-pv-share')) { track('share-pdf'); sharePv(); return; }
+    if (b.hasAttribute('data-pv-jpg')) { track('share-jpg'); shareJpg(); return; }
+    if (b.hasAttribute('data-share-pic')) { track('share-pic'); drawPreview(); return; }
+    if (b.hasAttribute('data-pv-print')) { track('print'); printIt(); return; }
+  });
+
+  // ---------- mobile print preview (open the PDF first on phones so it can be screenshotted and texted) ----------
+  function isMobile() {
+    try { return window.innerWidth <= 768 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; }
+  }
+  function afterSwitch() {
+    try { window.scrollTo(0, 0); } catch (e) { }
+    var h = function () { try { if (window.GLLC_HEIGHT) window.GLLC_HEIGHT.send(); } catch (e) { } };
+    h(); setTimeout(h, 120);
+    var img = root.querySelector('.gllc-preview img');
+    if (img && !img.complete) img.addEventListener('load', h);
+  }
+  function pvName() { return 'Gingrich Livestock · ' + (pigs() ? 'Pig' : 'Cattle') + ' load chart.pdf'; }
+  function fileSafe(n) { return String(n).replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim(); }
+  var PV = null; // { promise, blob, file, name, frame, dead }
+  function drawPreview() { // S is left untouched so Back (draw()) restores everything
+    closePreview();
+    var name = fileSafe(pvName());
+    document.documentElement.classList.add('gllc-pv-on');
+    root.innerHTML = '<div class="gllc-preview">' +
+      '<div class="gllc-pvbar"><button type="button" class="gllc-pv-back" data-pv-back>Back</button>' +
+      '<span class="gllc-pv-t">' + esc(name) + '</span>' +
+      '<button type="button" data-pv-share>PDF</button>' +
+      '<button type="button" data-pv-jpg>JPG</button>' +
+      '<button type="button" data-pv-print>Print</button></div>' +
+      '<div class="gllc-pvpages"><div class="gllc-pvfit"><div class="gllc-sheet"><div class="gllc-print">' + printHtml() + '</div></div></div></div></div>';
+    var img = root.querySelector('.gllc-sheet img');
+    if (img && !img.complete) img.addEventListener('load', refit);
+    fitSheet(); afterSwitch();
+    PV = { name: name, blob: null, file: null, frame: null, dead: false };
+    var pv = PV;
+    pv.promise = makePdf(pv).then(function (blob) {
+      if (pv.dead) return null;
+      pv.blob = blob;
+      try { pv.file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { pv.file = null; }
+      return blob;
+    }, function () { return null; });
+  }
+  function closePreview() {
+    document.documentElement.classList.remove('gllc-pv-on');
+    if (!PV) return;
+    PV.dead = true;
+    if (PV.frame) { try { PV.frame.remove(); } catch (e) { } PV.frame = null; }
+    PV = null;
+  }
+  function fitSheet() { // scale the 816px Letter sheet to the available width; size the wrapper to the scaled box
+    var pages = root.querySelector('.gllc-pvpages'), fit = root.querySelector('.gllc-pvfit'), sh = root.querySelector('.gllc-sheet');
+    if (!pages || !fit || !sh) return false;
+    var cs = getComputedStyle(pages);
+    var avail = pages.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    var k = Math.min(1, Math.max(0.1, avail / 816));
+    sh.style.transform = 'scale(' + k + ')';
+    fit.style.width = (816 * k) + 'px';
+    fit.style.height = (sh.offsetHeight * k) + 'px';
+    return true;
+  }
+  function refit() { if (fitSheet()) { try { if (window.GLLC_HEIGHT) window.GLLC_HEIGHT.send(); } catch (e) { } } }
+  var refitQ = null;
+  function refitSoon() { if (refitQ) clearTimeout(refitQ); refitQ = setTimeout(function () { refitQ = null; refit(); }, 60); }
+  window.addEventListener('resize', refitSoon);
+  window.addEventListener('orientationchange', function () { refitSoon(); setTimeout(refit, 350); });
+
+  // ---------- PDF for Share (client-side: print doc -> SVG foreignObject -> canvas -> JPEG -> one-page Letter PDF) ----------
+  function makePdf(pv) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var W = 816, Hmin = 1056;
+        var f = document.createElement('iframe');
+        f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = 'PDF';
+        f.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + W + 'px;height:' + Hmin + 'px;border:0;visibility:hidden;pointer-events:none;';
+        pv.frame = f;
+        var done = false;
+        var fail = function () { if (done) return; done = true; cleanup(); reject(new Error('pdf')); };
+        var cleanup = function () { try { f.remove(); } catch (e) { } if (pv.frame === f) pv.frame = null; };
+        var timer = setTimeout(fail, 15000);
+        f.onload = function () {
+          if (done) return;
+          try {
+            var idoc = f.contentDocument;
+            if (!idoc || !idoc.querySelector('.gllc-print')) return; // ignore the initial about:blank load; wait for the srcdoc
+            var imgs = [].slice.call(idoc.images || []);
+            var ready = Promise.all(imgs.map(function (im) { return im.complete ? null : new Promise(function (r) { im.onload = im.onerror = r; }); }));
+            ready.then(function () {
+              if (done || pv.dead) { fail(); return; }
+              var H = Math.max(Hmin, Math.ceil(idoc.documentElement.scrollHeight), Math.ceil(idoc.body.scrollHeight));
+              var xml = new XMLSerializer().serializeToString(idoc.documentElement);
+              cleanup();
+              var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
+              var im = new Image();
+              im.onload = function () {
+                setTimeout(function () { // let Safari finish decoding nested images before drawing
+                  try {
+                    var c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2;
+                    var g = c.getContext('2d');
+                    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+                    g.setTransform(2, 0, 0, 2, 0, 0);
+                    g.drawImage(im, 0, 0, W, H);
+                    var url = c.toDataURL('image/jpeg', 0.92);
+                    var b64 = url.slice(url.indexOf(',') + 1), bin = atob(b64), jpg = new Uint8Array(bin.length);
+                    for (var i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+                    if (jpg.length < 4 || jpg[0] !== 0xFF || jpg[1] !== 0xD8) { fail(); return; }
+                    done = true; clearTimeout(timer);
+                   pv.jpg = new Blob([jpg], { type: 'image/jpeg' });
+                    resolve(pdfBlob(jpg, c.width, c.height));
+                  } catch (e) { fail(); }
+                }, 60);
+              };
+              im.onerror = fail;
+              im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            }, fail);
+          } catch (e) { fail(); }
+        };
+        f.srcdoc = printDoc(printHtml(), 'body{padding:12mm!important}');
+        document.body.appendChild(f);
+      } catch (e) { reject(e); }
+    });
+  }
+  function pdfBlob(jpg, pw, ph) { // minimal one-page Letter PDF with one DCT image, fit to the page, top-aligned
+    var PW = 612, PH = 792, k = Math.min(PW / pw, PH / ph);
+    var w = +(pw * k).toFixed(3), h = +(ph * k).toFixed(3), x = +((PW - w) / 2).toFixed(3), y = +(PH - h).toFixed(3);
+    var content = 'q\n' + w + ' 0 0 ' + h + ' ' + x + ' ' + y + ' cm\n/Im0 Do\nQ\n';
+    var parts = [], off = [], len = 0;
+    var put = function (p) { parts.push(p); len += (typeof p === 'string') ? p.length : p.length; };
+    put('%PDF-1.4\n'); // all string parts are pure ASCII, so string length = byte length for the xref offsets
+    var obj = function (n, body) { off[n] = len; put(n + ' 0 obj\n' + body + '\nendobj\n'); };
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>');
+    obj(4, '<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream');
+    off[5] = len;
+    put('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + pw + ' /Height ' + ph + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n');
+    put(jpg);
+    put('\nendstream\nendobj\n');
+    var xref = len, t = 'xref\n0 6\n0000000000 65535 f \n';
+    for (var n = 1; n <= 5; n++) t += ('0000000000' + off[n]).slice(-10) + ' 00000 n \n';
+    put(t + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) { } }, 30000);
+  }
+  function track(name) { // count one tap; never let the counter break sharing
+  try { window.goatcounter.count({ path: name, title: name, event: true, no_session: true }); } catch (e) { }
+  }
+  function sharePv() { // Hub logic: share the PDF file if the browser can, else download it; print if the PDF failed
+    var pv = PV; if (!pv) return;
+    var name = pv.name, title = name.replace(/\.pdf$/i, '');
+    var last = function (via, size) { window.__gllcShareLast = { via: via, name: name, size: size || 0 }; };
+    try {
+      if (pv.file && navigator.canShare && navigator.share && navigator.canShare({ files: [pv.file] })) {
+        last('share', pv.file.size);
+        navigator.share({ files: [pv.file], title: title }).catch(function () { });
+        return;
+      }
+      if (pv.blob) { last('download', pv.blob.size); downloadBlob(pv.blob, name); return; }
+    } catch (e) { }
+    pv.promise.then(function (blob) {
+      if (pv.dead) return;
+      if (blob) { last('download', blob.size); downloadBlob(blob, name); }
+      else { last('print', 0); printIt(); }
+    }).catch(function () { try { last('print', 0); printIt(); } catch (e) { } });
+  }
+
+  function shareJpg() { // share the page as a picture, or download it if sharing isn't available
+    var pv = PV; if (!pv) return;
+    var name = pv.name.replace(/\.pdf$/i, '.jpg');
+    var go = function () {
+      if (pv.dead) return;
+      if (!pv.jpg) { printIt(); return; }
+      var file = null;
+      try { file = new File([pv.jpg], name, { type: 'image/jpeg' }); } catch (e) { }
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') downloadBlob(pv.jpg, name); });
+      } else downloadBlob(pv.jpg, name);
+    };
+    if (pv.jpg) go(); else pv.promise.then(go);
+  }
+
+  // ---------- print ----------
+  function printName(id) { // short loading-order labels; just "Nose" when the nose deck is off
+    var N = { nt: 'Top Nose', nb: S.pot && S.pot.noseDeck === false ? 'Nose' : 'Bottom Nose', bt: 'Doghouse', mt: 'Top', mtf: 'Top Front', mtr: 'Top Rear', mb: 'Bottom', mbf: 'Bottom Front', mbr: 'Bottom Rear', bb: 'Back End' };
+    return N[id] || P.secName(id);
+  }
+  function printHtml() {
+    ensurePot();
+    var list = lotList(), d = diagramHtml(list, false), pg = pigs();
+    var logo = root.getAttribute('data-logo') || '';
+    var when = new Date().toLocaleString('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: 'short', day: 'numeric' });
+    var shrunk = function (l) { return Math.round(Math.round(Number(l.total)) * keepPart()); }; // walk-on weight less the Feedlot shrink; the column only prints for Feedlot
+    var lots = S.lots.map(function (l, i) {
+      var pig = isPig(l); if (pig !== pg || !(Number(l.head) > 0)) return '';
+      return '<tr><td>' + esc(lotName(i)) + '</td><td class="n">' + fmt(Math.round(Number(l.head))) + '</td>' + (pg ? '' : '<td class="n">' + (Number(l.per) > 0 ? fmt(Math.round(Number(l.per))) : '') + '</td><td class="n">' + (Number(l.total) > 0 ? fmt(Math.round(Number(l.total))) : '') + '</td>' + (S.shrink ? '<td class="n">' + (Number(l.total) > 0 ? fmt(shrunk(l)) : '') + '</td>' : '')) + '</tr>';
+    }).join('');
+    var used = S.lots.filter(function (l) { return isPig(l) === pg && Number(l.head) > 0; });
+    var lotHead = used.reduce(function (t, l) { return t + Math.round(Number(l.head)); }, 0);
+    var lotLbs = used.every(function (l) { return Number(l.total) > 0; }) ? used.reduce(function (t, l) { return t + Math.round(Number(l.total)); }, 0) : null; // blank if a lot has no weight
+    var lotShrunk = lotLbs == null ? null : used.reduce(function (t, l) { return t + shrunk(l); }, 0);
+    var order = pg ? PIG_PRINT_ORDER : CATTLE_ORDER, total = 0;
+    var rows = order.map(function (id) {
+      var parts = ((S.pot.sec || {})[id] || []).filter(function (q) { return q && Number(q.head) > 0; }).sort(function (a, b) { return Number(String(a.lsId).replace(/^calc/, '')) - Number(String(b.lsId).replace(/^calc/, '')); }); // same order as the Lots table
+      var off = isOff(id);
+      if (id === 'nt' && !pg && S.pot.noseDeck === false) return ''; // nose deck off: only one Nose row (the nose bottom)
+      if (!parts.length && !off) return '';
+      var n = parts.reduce(function (t, q) { return t + (Number(q.head) || 0); }, 0); total += n;
+      var who = parts.map(function (q) { return lotName(Number(String(q.lsId).replace(/^calc/, '')) - 1); }).join(', ');
+      return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + parts.map(function (q) { return Number(q.head); }).join('+') + '</td></tr>'; // mixed lots: 3+2
+    }).join('');
+    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and belly split' : S.topGate ? 'Top split' : S.bottomGate ? 'Belly split' : 'No splits', S.shrink ? 'Feedlot, ' + S.shrinkPct + '% shrink' : 'Auction Mart, no shrink']).join(' · ');
+    return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + ' · <span class="gllc-nowrap">' + esc(when) + '</span></p></div></div>' +
+      '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
+      '<div class="gllc-ptabs">' +
+      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n gllc-nowrap">Weight per<br>head (lb)</th><th class="n gllc-nowrap">Walk-on<br>weight (lb)</th>' + (S.shrink ? '<th class="n gllc-nowrap">Shrunk ' + S.shrinkPct + '%<br>weight (lb)</th>' : '')) + '</tr></thead><tbody>' + lots + '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + fmt(lotHead) + '</b></td>' + (pg ? '' : '<td></td><td class="n"><b>' + (lotLbs == null ? '' : fmt(lotLbs)) + '</b></td>' + (S.shrink ? '<td class="n"><b>' + (lotShrunk == null ? '' : fmt(lotShrunk)) + '</b></td>' : '')) + '</tr></tfoot></table></div>' : '') +
+      '<div><h2>Head per compartment</h2>' + (rows ? '<table><thead><tr><th>Compartment</th><th>Lots</th><th class="n">Head</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td><b>Total</b></td><td></td><td class="n"><b>' + total + '</b></td></tr></tfoot></table>' : '<p>No head on the chart.</p>') + '</div></div>' +
+      '<div class="gllc-sign"><div><span>Driver / Shipper signature</span><i></i></div><div class="gllc-sign-date"><span>Date</span><i></i></div></div>' +
+      '<p class="gllc-pfoot">Autofill is suggestion only. Your trailer may differ. Don\'t be dumb.</p>';
+  }
+  function printDoc(html, extraCss) { // the clean Letter print document (shared by Print and the Share PDF)
+    var css = document.getElementById('gllc-css');
+    return '<!doctype html><html><head><meta charset="utf-8"><title>Load chart</title><style>' + (css ? css.textContent : '') + '</style><style>body{margin:0;background:#fff}#gllc{max-width:none;padding:0}.gllc-print{display:block!important}@page{size:letter portrait;margin:12mm}' + (extraCss || '') + '</style></head><body><div id="gllc"><div class="gllc-print">' + html + '</div></div></body></html>';
+  }
+  function printIt() {
+    var html = printHtml();
+    var f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'false'); f.title = 'Print';
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(f);
+    var pdoc = printDoc(html);
+    f.onload = function () { var idoc = f.contentDocument; var go = function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (x) { window.print(); } setTimeout(function () { f.remove(); }, 60000); }; var img = idoc.querySelector('img'); if (img && !img.complete) { img.onload = go; img.onerror = go; } else setTimeout(go, 80); };
+    f.srcdoc = pdoc; // srcdoc keeps the print frame same-origin so it can be printed
+
+  }
+
+  draw();
+  window.GLLC = { state: function () { return S; }, printHtml: printHtml, sharePdf: function () { return PV ? PV.promise : Promise.resolve(null); } };
+})();
+</script>
+<script>
+/* Auto-height for the Carrd <iframe> embed: tell the parent page how tall the calculator is. */
+(function () {
+  'use strict';
+  if (window.parent === window) return;
+  var last = -1, queued = false;
+  function measure() {
+    var b = document.body, d = document.documentElement;
+    // scrollHeight never reports less than the viewport, so ignore it when it only echoes the current frame height
+    var docH = d.scrollHeight > d.clientHeight ? d.scrollHeight : 0;
+    var h = Math.max(b ? b.scrollHeight : 0, b ? b.offsetHeight : 0, docH);
+    var g = document.getElementById('gllc');
+    if (g) {
+      var r = g.getBoundingClientRect();
+      var kids = g.querySelectorAll('*');
+      var bottom = r.bottom;
+      for (var i = 0; i < kids.length; i++) { var kr = kids[i].getBoundingClientRect(); if (kr.height && kr.bottom > bottom) bottom = kr.bottom; }
+      var pb = b ? (parseFloat(getComputedStyle(b).paddingBottom) || 0) : 0;
+      h = Math.max(h, bottom + (window.pageYOffset || 0) + pb);
+    }
+    return Math.ceil(h);
+  }
+  function send() {
+    queued = false;
+    var height = measure();
+    if (height === last || !(height > 0)) return;
+    last = height;
+    window.parent.postMessage({ type: 'gllc-height', height: height }, '*');
+  }
+  function schedule() { if (queued) return; queued = true; (window.requestAnimationFrame || setTimeout)(send, 16); }
+  window.GLLC_HEIGHT = { measure: measure, send: function () { last = -1; send(); } };
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(schedule);
+    ro.observe(document.documentElement);
+    if (document.body) ro.observe(document.body);
+    var g = document.getElementById('gllc');
+    if (g) ro.observe(g);
+  }
+  window.addEventListener('load', schedule);
+  window.addEventListener('resize', schedule);
+  ['input', 'change', 'click', 'keyup'].forEach(function (t) { document.addEventListener(t, function () { schedule(); setTimeout(schedule, 60); }, true); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  schedule();
+  setTimeout(schedule, 250);
+})();
+</script>
+<script data-goatcounter="https://bubbles.goatcounter.com/count"
+        data-goatcounter-settings='{"allow_frame": true}'
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
