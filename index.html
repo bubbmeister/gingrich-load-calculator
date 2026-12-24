@@ -1355,7 +1355,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     return any ? Math.round(used / ft * 100) : null;
   }
   function diagramHtml(list, interactive) {
-    var chk = P.potCheck(list, S.pot), over = [], cells = {}, bales = interactive ? strawBales() : {}; // bales show on the screen only, not on the printout
+    var chk = P.potCheck(list, S.pot), over = [], cells = {}, bales = strawBales();
     secIds().forEach(function (id) { var c = cellHtml(id, '', list, chk, interactive, bales[id]); cells[id] = c.html; if (c.over) over.push(P.secName(id)); });
     var wheels = '<div class="gllc-wheels" aria-hidden="true"><i></i><i></i><i></i></div>';
     var body;
