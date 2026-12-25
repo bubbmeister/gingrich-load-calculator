@@ -1319,9 +1319,12 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var off = isOff(id), byId = {}; list.forEach(function (s) { byId[s.id] = s; });
     // shared compartment: one equal band per lot, split at 45 degrees (bottom left to top right), in lot-number order
     var cols = parts.filter(function (q) { return Number(q.head) > 0 && byId[q.lsId]; }).sort(function (a, b) { return Number(String(a.lsId).replace(/^calc/, '')) - Number(String(b.lsId).replace(/^calc/, '')); }).map(function (q) { return byId[q.lsId].color; });
-    var bands = cols.map(function (k, i) { return k + '1f ' + (i * 100 / cols.length) + '% ' + ((i + 1) * 100 / cols.length) + '%'; }).join(',');
-    var fill = cols.length > 1 ? 'linear-gradient(135deg,' + bands + ')' : cols[0] + '1f';
-    var style = cols.length ? ' style="border-color:' + cols[0] + ';background:' + fill + ';-webkit-print-color-adjust:exact;print-color-adjust:exact"' : '';
+    var ALPHA = '60'; // shading strength, hex: 1f is light (12%), 40 is 25%, 66 is 40%
+    var split = function (a) { return 'linear-gradient(135deg,' + cols.map(function (k, i) { return k + a + ' ' + (i * 100 / cols.length) + '% ' + ((i + 1) * 100 / cols.length) + '%'; }).join(',') + ')'; };
+    var look = cols.length > 1
+      ? 'border-color:transparent;background:' + split(ALPHA) + ' border-box padding-box,linear-gradient(#fff,#fff) border-box padding-box,' + split('') + ' border-box border-box'
+      : cols.length ? 'border-color:' + cols[0] + ';background:' + cols[0] + ALPHA : '';
+    var style = look ? ' style="' + look + ';-webkit-print-color-adjust:exact;print-color-adjust:exact"' : '';
     var inner = '';
     if (interactive) {
       if (list.length > 1) {
