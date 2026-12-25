@@ -1464,6 +1464,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     if (t.hasAttribute('data-opt')) {
       var o = t.getAttribute('data-opt');
       if (o === 'straw') { S.straw = clampStraw(t.value); drawMap(); t.value = S.straw; return; }
+      if (o === 'species') { S.lots.forEach(function (l) { l.type = t.value === 'Pigs' ? 'Pigs' : 'Cattle'; }); S.pot = null; } // one type for the whole load
       else if (o === 'standard') S.type = 'standard';
       else if (o === 'long') S.type = 'long';
       else if (o === 'topgate' || o === 'bottomgate') { S[o === 'topgate' ? 'topGate' : 'bottomGate'] = t.checked; S.useGates = S.topGate || S.bottomGate; }
