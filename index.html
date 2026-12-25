@@ -111,6 +111,7 @@ body{padding:6px 2px}
 #gllc .gllc-ph h1{margin:0;font-size:20px;color:#1f3d2b}
 #gllc .gllc-ph p{margin:2px 0 0;font-size:13px;color:#444}
 #gllc .gllc-pdia{max-width:720px;margin:0 auto 12px}
+/* minimum box height so an empty trailer on paper keeps its shape; raise or lower 80px to taste */
 #gllc .gllc-print .gllc-pdia .gllc-cell{min-height:80px}    
 #gllc .gllc-ptabs{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
 #gllc .gllc-ptabs h2{font-size:15px;margin:0 0 4px}
@@ -1301,7 +1302,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
         '<button type="button" class="gllc-btn gllc-ghost" data-clear>Clear</button>' +
         '<button type="button" class="gllc-btn gllc-ghost" data-open-share>Share</button>' +
-        (S.manual ? '<button type="button" class="gllc-link" data-reset-split>Reset split</button>' : '') + '</div>' +
+        (S.manual ? '<button type="button" class="gllc-btn" data-reset-split>Reset split</button>' : '') + '</div>' +
       '</div>' +
       '<div class="gllc-card gllc-map" id="gllc-map"></div>' +
       '<div class="gllc-print" id="gllc-print"></div>';
@@ -1534,7 +1535,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   }
   function manualNote() { // show the subtle Reset split link without redrawing the box being typed in
     if (!S.manual || root.querySelector('[data-reset-split]')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'gllc-link'; b.setAttribute('data-reset-split', ''); b.textContent = 'Reset split';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'gllc-btn'; b.setAttribute('data-reset-split', ''); b.textContent = 'Reset split';
     var bar = root.querySelector('.gllc-btns'); if (bar) bar.appendChild(b);
   }
   root.addEventListener('click', function (e) {
