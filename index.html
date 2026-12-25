@@ -45,8 +45,8 @@ body{padding:6px 2px}
 #gllc .gllc-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #gllc .gllc-btn{font:inherit;font-size:.9rem;font-weight:700;min-height:38px;padding:6px 14px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);cursor:pointer}
 #gllc .gllc-btn:hover{background:#eef3ef}
-#gllc .gllc-btns .gllc-btn[data-print]{background:var(--g);border-color:var(--g);color:#fff}
-#gllc .gllc-btns .gllc-btn[data-print]:hover,#gllc .gllc-btns .gllc-btn[data-print]:focus-visible{background:#162d1f;border-color:#162d1f;color:#fff}
+#gllc .gllc-btns .gllc-btn[data-open-share]{background:var(--g);border-color:var(--g);color:#fff}
+#gllc .gllc-btns .gllc-btn[data-open-share]:hover,#gllc .gllc-btns .gllc-btn[data-open-share]:focus-visible{background:#162d1f;border-color:#162d1f;color:#fff}
 /* faded logo watermark over the interactive trailer diagram only (never in the print sheet) */
 #gllc .gllc-wmwrap{position:relative}
 #gllc .gllc-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:3}
@@ -129,6 +129,7 @@ html.gllc-pv-on #gllc{max-width:none;padding:0}
 #gllc .gllc-pvbar button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #fff5;background:#fff;color:#111;font-family:inherit;font-weight:700;font-size:15px;line-height:1.2;flex:0 0 auto;white-space:nowrap;cursor:pointer;margin:0}
 #gllc .gllc-pvbar .gllc-pv-back{background:transparent;color:#fff}
 #gllc .gllc-pv-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px}
+@media (max-width:420px){#gllc .gllc-pv-t{visibility:hidden}}
 #gllc .gllc-pvpages{flex:1 1 auto;overflow:auto;padding:12px}
 #gllc .gllc-pvfit{display:block;max-width:900px;margin:0 auto 12px;overflow:hidden;box-shadow:0 1px 6px #0006;background:#fff}
 /* the sheet is a fixed US Letter page (8.5in wide, 12mm margins like printIt), scaled down to fit with transform */
@@ -1298,8 +1299,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       '<div class="gllc-lots">' + lotHtml() + '</div>' +
       '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
         '<button type="button" class="gllc-btn gllc-ghost" data-clear>Start over</button>' +
-        '<button type="button" class="gllc-btn gllc-ghost" data-print>Print / PDF</button>' +
-        '<button type="button" class="gllc-btn gllc-ghost" data-share-pic>Share picture</button>' +
+        '<button type="button" class="gllc-btn gllc-ghost" data-open-share>Share</button>' +
         (S.manual ? '<button type="button" class="gllc-link" data-reset-split>Reset split</button>' : '') + '</div>' +
       '</div>' +
       '<div class="gllc-card gllc-map" id="gllc-map"></div>' +
@@ -1536,18 +1536,14 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     if (b.hasAttribute('data-rm')) { var ri = +b.getAttribute('data-rm'); renumberPot(ri); S.lots.splice(ri, 1); S.mixPairs = []; if (S.pot) S.pot.mixPairs = []; autoAgain(); draw(); return; }
     if (b.hasAttribute('data-clear')) { reset(); draw(); return; }
     if (b.hasAttribute('data-reset-split')) { if (isMulti()) S.pot = basePot(); S.auto = true; S.manual = false; draw(); return; } // multi-lot: empty chart, no autofill
-    if (b.hasAttribute('data-print')) { if (isMobile()) drawPreview(); else printIt(); return; }
+    if (b.hasAttribute('data-open-share')) { drawPreview(); return; }
     if (b.hasAttribute('data-pv-back')) { closePreview(); draw(); afterSwitch(); return; }
     if (b.hasAttribute('data-pv-share')) { track('share-pdf'); sharePv(); return; }
-    if (b.hasAttribute('data-pv-jpg')) { track('share-jpg'); shareJpg(); return; }
-    if (b.hasAttribute('data-share-pic')) { track('share-pic'); drawPreview(); return; }
+    if (b.hasAttribute('data-pv-save')) { track('save-jpg'); saveJpg(); return; }
     if (b.hasAttribute('data-pv-print')) { track('print'); printIt(); return; }
   });
 
-  // ---------- mobile print preview (open the PDF first on phones so it can be screenshotted and texted) ----------
-  function isMobile() {
-    try { return window.innerWidth <= 768 || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; }
-  }
+  // ---------- preview with Save / Share / Print ----------
   function afterSwitch() {
     try { window.scrollTo(0, 0); } catch (e) { }
     var h = function () { try { if (window.GLLC_HEIGHT) window.GLLC_HEIGHT.send(); } catch (e) { } };
@@ -1565,8 +1561,8 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     root.innerHTML = '<div class="gllc-preview">' +
       '<div class="gllc-pvbar"><button type="button" class="gllc-pv-back" data-pv-back>Back</button>' +
       '<span class="gllc-pv-t">' + esc(name) + '</span>' +
-      '<button type="button" data-pv-share>PDF</button>' +
-      '<button type="button" data-pv-jpg>JPG</button>' +
+      '<button type="button" data-pv-save>Save</button>' +
+      '<button type="button" data-pv-share>Share</button>' +
       '<button type="button" data-pv-print>Print</button></div>' +
       '<div class="gllc-pvpages"><div class="gllc-pvfit"><div class="gllc-sheet"><div class="gllc-print">' + printHtml() + '</div></div></div></div></div>';
     var img = root.querySelector('.gllc-sheet img');
@@ -1709,7 +1705,8 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     }).catch(function () { try { last('print', 0); printIt(); } catch (e) { } });
   }
 
-  function shareJpg() { // share the page as a picture, or download it if sharing isn't available
+  function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function saveJpg() { // save the page as a JPG. iPhone web pages can't write to Photos, so open the sheet that has "Save Image"
     var pv = PV; if (!pv) return;
     var name = pv.name.replace(/\.pdf$/i, '.jpg');
     var go = function () {
@@ -1717,7 +1714,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       if (!pv.jpg) { printIt(); return; }
       var file = null;
       try { file = new File([pv.jpg], name, { type: 'image/jpeg' }); } catch (e) { }
-      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (isIOS() && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') downloadBlob(pv.jpg, name); });
       } else downloadBlob(pv.jpg, name);
     };
