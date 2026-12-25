@@ -1044,7 +1044,7 @@ return {colorName: colorName,PASTURE_WALK_PCT: PASTURE_WALK_PCT,POT_SECTIONS: PO
   // Real deck lengths in feet, then the working adjustment: the nose decks count 10% less floor and the back end 7% more.
   // Everything (percent shown, suggested head, autofill, the 100% check) uses the adjusted feet.
   var REAL_FEET = { standard: { nt: 10, nb: 10, mt: 26, mb: 26, bt: 12, bb: 16 }, long: { nt: 10, nb: 10, mt: 23, mb: 23, bt: 15, bb: 19 } };
-  var FEET_ADJUST = { nt: 0.95, nb: 0.95, bt: 0.97 bb: 1.05 };
+  var FEET_ADJUST = { nt: 0.95, nb: 0.95, bt: 0.97, bb: 1.05 };
   function adjustedFeet(real) { var o = {}; Object.keys(real).forEach(function (id) { o[id] = real[id] * (FEET_ADJUST[id] || 1); }); return o; }
   var FEET = { standard: adjustedFeet(REAL_FEET.standard), long: adjustedFeet(REAL_FEET.long) };
   P.setDensityData({ trailers: [Object.assign({ name: 'Standard' }, FEET.standard), Object.assign({ name: 'Long' }, FEET.long)], cattle: SEED_CATTLE });
