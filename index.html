@@ -1300,7 +1300,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
           (S.shrink ? '<label><input type="number" inputmode="decimal" data-opt="shrinkpct" min="0" max="20" step="0.1" value="' + S.shrinkPct + '"> % shrink</label>' : '') + '</span>') +
       '</div>' +
       '<div class="gllc-lots">' + lotHtml() + '</div>' +
-      '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add another lot</button>' : '') +
+      '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add Lot</button>' : '') +
         '<button type="button" class="gllc-btn gllc-ghost" data-clear>Clear</button>' +
         '<button type="button" class="gllc-btn gllc-ghost" data-open-share>Share</button>' +
         (S.manual ? '<button type="button" class="gllc-btn" data-reset-split>Reset split</button>' : '') + '</div>' +
