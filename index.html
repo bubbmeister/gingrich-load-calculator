@@ -32,7 +32,7 @@ body{padding:6px 2px}
 #gllc .gllc-from select{width:auto;font-weight:700}
 #gllc .gllc-from input[type=number]{width:64px}
 #gllc .gllc-lots{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
-#gllc .gllc-lot{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.8rem,1fr));gap:6px 8px;align-items:end;padding:7px 10px 10px;border-radius:10px;background:var(--page);border:1px solid var(--line);border-left:6px solid #2e7d32}
+#gllc .gllc-lot{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5rem,1fr));gap:6px 8px;align-items:end;padding:7px 10px 10px;border-radius:10px;background:var(--page);border:1px solid var(--line);border-left:6px solid #2e7d32}
 #gllc .gllc-lot-head{grid-column:1/-1;display:flex;align-items:center;gap:8px}
 #gllc .gllc-lot-head button{margin-left:auto}
 #gllc .gllc-field{display:flex;flex-direction:column;gap:2px;margin:0;min-width:0}
@@ -3418,8 +3418,8 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
         '<div class="gllc-lot-head"><b>Lot</b><input type="text" data-k="name" maxlength="15" aria-label="Lot number" style="width:7em;min-height:32px;padding:4px 8px;font:inherit;font-size:16px;font-weight:700;border:1px solid #9aa5ad;border-radius:9px" value="' + esc(l.name || (i + 1)) + '">' +
         (S.lots.length > 1 ? '<button type="button" class="gllc-btn gllc-ghost gllc-small" data-rm="' + i + '">Remove</button>' : '') + '</div>' +
         '<label class="gllc-field"><span># of head</span><input type="number" inputmode="numeric" min="0" max="999" step="1" data-k="head" value="' + esc(l.head) + '"></label>' +
-        (pig ? '' : '<label class="gllc-field"><span>Weight per head (lb)</span><input type="number" inputmode="numeric" min="0" step="1" data-k="per" value="' + esc(l.per) + '"></label>' +
-          '<label class="gllc-field"><span>Total weight (lb)</span><input type="number" inputmode="numeric" min="0" step="1" data-k="total" value="' + esc(l.total) + '"></label>') +
+        (pig ? '' : '<label class="gllc-field"><span>Avg lbs</span><input type="number" inputmode="numeric" min="0" step="1" data-k="per" value="' + esc(l.per) + '"></label>' +
+          '<label class="gllc-field"><span>Total lbs</span><input type="number" inputmode="numeric" min="0" step="1" data-k="total" value="' + esc(l.total) + '"></label>') +
         mix + '</div>';
     }).join('');
   }
@@ -3699,6 +3699,14 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       return want === got ? '' : lotName(s._i) + ': ' + got + ' on the map, ' + want + ' entered';
     }).filter(Boolean);
   }
+  function clearAsk() {
+    var old = root.querySelector('.gllc-sharewarn'); if (old) old.remove();
+    var d = document.createElement('div'); d.className = 'gllc-warn gllc-sharewarn'; d.setAttribute('role', 'alert');
+    d.innerHTML = '<div>Clear this load?</div><div class="gllc-btns" style="margin-top:8px"><button type="button" class="gllc-btn" data-warn-back>No</button>' +
+      '<button type="button" class="gllc-btn" data-clear-yes>Yes, clear</button></div>';
+    root.querySelector('.gllc-btns').insertAdjacentElement('afterend', d);
+    d.querySelector('button').focus();
+  }
   function shareWarn(lines) { // sits under the buttons (not a popup window) so it also shows inside the Carrd frame
     var old = root.querySelector('.gllc-sharewarn'); if (old) old.remove();
     var d = document.createElement('div'); d.className = 'gllc-warn gllc-sharewarn'; d.setAttribute('role', 'alert');
@@ -3712,7 +3720,8 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-add-lot')) { S.lots.push(newLot(pigs() ? 'Pigs' : 'Cattle')); autoAgain(); draw(); return; }
     if (b.hasAttribute('data-rm')) { var ri = +b.getAttribute('data-rm'); renumberPot(ri); S.lots.splice(ri, 1); S.mixPairs = []; if (S.pot) S.pot.mixPairs = []; autoAgain(); draw(); return; }
-    if (b.hasAttribute('data-clear')) { reset(); draw(); return; }
+    if (b.hasAttribute('data-clear')) { if (S.lots.length > 1 || S.lots[0].head || S.lots[0].per || S.lots[0].total || S.manual) clearAsk(); else { reset(); draw(); } return; }
+    if (b.hasAttribute('data-clear-yes')) { reset(); draw(); return; }
     if (b.hasAttribute('data-reset-split')) { if (isMulti()) S.pot = basePot(); S.auto = true; S.manual = false; draw(); return; } // multi-lot: empty chart, no autofill
     if (b.hasAttribute('data-open-share')) { var off = mapMismatch(); if (off.length) shareWarn(off); else drawPreview(); return; }
     if (b.hasAttribute('data-warn-back')) { var w = root.querySelector('.gllc-sharewarn'); if (w) w.remove(); return; }
