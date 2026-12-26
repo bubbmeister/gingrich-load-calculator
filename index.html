@@ -32,9 +32,10 @@ body{padding:6px 2px}
 #gllc .gllc-from select{width:auto;font-weight:700}
 #gllc .gllc-from input[type=number]{width:64px}
 #gllc .gllc-lots{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
-#gllc .gllc-lot{display:grid;grid-template-columns:minmax(0,4.15rem) minmax(0,5.85rem) minmax(0,5.85rem);gap:6px 8px;align-items:end;padding:7px 10px 10px;border-radius:10px;background:var(--page);border:1px solid var(--line);border-left:6px solid #2e7d32}
+#gllc .gllc-lot{display:grid;grid-template-columns:minmax(0,3.4rem) minmax(0,4.8rem) minmax(0,4.8rem);gap:6px 8px;align-items:end;padding:7px 10px 10px;border-radius:10px;background:var(--page);border:1px solid var(--line);border-left:6px solid #2e7d32}
 /* box widths: head fits 3 digits, weights fit 5 */
-#gllc .gllc-lot input[type=number]{width:100%;min-width:0}
+#gllc .gllc-lot input[type=number]{width:100%;min-width:0;padding-left:4px;padding-right:4px;-moz-appearance:textfield}
+#gllc .gllc-lot input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #gllc .gllc-lot-head{grid-column:1/-1;display:flex;align-items:center;gap:8px}
 #gllc .gllc-lot-head button{margin-left:auto}
 #gllc .gllc-field{display:flex;flex-direction:column;gap:2px;margin:0;min-width:0}
@@ -133,7 +134,7 @@ body{padding:6px 2px}
 #gllc .gllc-ptabs tfoot td{border-top:2px solid #333}
 #gllc .gllc-sign{display:flex;gap:40px;margin-top:34px}#gllc .gllc-sign>div{flex:1 1 0;display:flex;align-items:flex-end;gap:8px;font-size:13px}#gllc .gllc-sign-date{flex:0 0 30%!important}#gllc .gllc-sign i{flex:1 1 auto;border-bottom:1px solid #333;height:18px}
 #gllc .gllc-qr{flex:0 0 auto;margin-left:auto;text-align:center;font-size:10px}
-#gllc .gllc-qr svg{display:block;width:128px;height:128px}
+#gllc .gllc-qr svg{display:block;width:115px;height:115px}
 #gllc .gllc-pfoot{margin-top:14px;font-size:12px;color:#555;text-align:center}
 @media print{#gllc .gllc-print{display:block}}
 /* mobile print preview: styled like the Gingrich Hub PDF viewer (inline in #gllc, not fixed, so the Carrd iframe auto-sizes) */
@@ -3966,7 +3967,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       var u = new URL(page);
       if (window.parent === window) u.hash = 'load=' + loadCode(); else u.searchParams.set('load', loadCode());
       var q = window.qrcode(0, 'L'); q.addData(u.href); q.make();
-      return '<div class="gllc-qr">' + q.createSvgTag({ cellSize: 3, margin: 12, scalable: true }) + '<span>Scan to open this load</span></div>';
+      return '<div class="gllc-qr">' + q.createSvgTag({ cellSize: 3, margin: 12, scalable: true }) + '</div>';
     } catch (e) { return ''; } // too much to fit in one code: print without it
   }
 
