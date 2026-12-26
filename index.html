@@ -3442,7 +3442,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
         (pigs() ? '' : '<label><input type="checkbox" data-opt="halfdog"' + (S.halfDog ? ' checked' : '') + '> 1/2 Dog</label>') +
         (pg ? '' : '<label><input type="checkbox" data-opt="topgate"' + (S.topGate ? ' checked' : '') + '> Split Top</label>' +
         '<label><input type="checkbox" data-opt="bottomgate"' + (S.bottomGate ? ' checked' : '') + '> Split Belly</label>' +
-        '<span class="gllc-from"><select data-opt="shrink" aria-label="Weight type"><option value="mart"' + (S.shrink ? '' : ' selected') + '>Auction Mart</option><option value="feedlot"' + (S.shrink ? ' selected' : '') + '>Feedlot</option></select>' +
+        '<span class="gllc-from"><select data-opt="shrink" aria-label="Weight type"><option value="mart"' + (S.shrink ? '' : ' selected') + '>Auction</option><option value="feedlot"' + (S.shrink ? ' selected' : '') + '>Feedlot</option></select>' +
           (S.shrink ? '<label><input type="number" inputmode="decimal" data-opt="shrinkpct" min="0" max="20" step="0.1" value="' + S.shrinkPct + '"> % shrink</label>' : '') + '</span>') +
       '</div>' +
       '<div class="gllc-lots">' + lotHtml() + '</div>' +
@@ -3999,7 +3999,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       var who = parts.map(function (q) { return lotName(Number(String(q.lsId).replace(/^calc/, '')) - 1); }).join(', ');
       return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + parts.map(function (q) { return Number(q.head); }).join('+') + '</td></tr>'; // mixed lots: 3+2
     }).join('');
-    var opts = [typeLabel()].concat(S.halfDog && !pg ? ['1/2 Dog'] : [], pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and belly split' : S.topGate ? 'Top split' : S.bottomGate ? 'Belly split' : 'No splits', S.shrink ? 'Feedlot, ' + S.shrinkPct + '% shrink' : 'Auction Mart, no shrink']).join(' · ');
+    var opts = [typeLabel()].concat(S.halfDog && !pg ? ['1/2 Dog'] : [], pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and belly split' : S.topGate ? 'Top split' : S.bottomGate ? 'Belly split' : 'No splits', S.shrink ? 'Feedlot, ' + S.shrinkPct + '% shrink' : 'Auction, no shrink']).join(' · ');
     return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + ' · <span class="gllc-nowrap">' + esc(when) + '</span></p></div>' + qrHtml() + '</div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
