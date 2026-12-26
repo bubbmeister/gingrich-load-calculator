@@ -83,7 +83,16 @@ body{padding:6px 2px}
 #gllc .gllc-pct{font-weight:700}
 #gllc .gllc-pct.is-over{color:#c62828;font-weight:800}
 #gllc .gllc-pline{text-align:center;font-weight:600}
-#gllc .gllc-pline i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+/* printout: thicker section outlines and white behind them. Change 4px to taste */
+#gllc .gllc-print .gllc-pdia .gllc-cell{border-width:4px}
+#gllc .gllc-print .gllc-sec,#gllc .gllc-print .gllc-pigdb-body,#gllc .gllc-print .gllc-pigdb-belly{background:#fff}
+#gllc .gllc-lotno{font-size:.95rem;font-weight:800;margin-top:2px}
+/* a clear gap and line between lots, so a lot number is not read with the head count under it */
+#gllc .gllc-print .gllc-pline+.gllc-pline{border-top:2px solid #0007;margin-top:10px;padding-top:10px}
+#gllc .gllc-print .gllc-pline~.gllc-wt{border-top:1px solid #0004;margin-top:2px;padding-top:2px}
+/* multiply makes the white behind the logo disappear, so no grey box */
+#gllc .gllc-wm{mix-blend-mode:multiply}
+#gllc .gllc-pline i{display:none}
 #gllc .gllc-empty{text-align:center;font-size:.75rem;color:var(--sub)}
 #gllc .gllc-wheels{position:absolute;right:3%;top:100%;margin-top:max(-8px,-2cqw);display:flex;gap:max(2px,.5cqw)}
 #gllc .gllc-wheels i{box-sizing:border-box;width:max(26px,7.4cqw);height:max(26px,7.4cqw);border-radius:50%;background:#c9cfd4;border:max(6px,1.8cqw) solid #2b2f33}
@@ -112,7 +121,7 @@ body{padding:6px 2px}
 #gllc .gllc-ph p{margin:2px 0 0;font-size:13px;color:#444}
 #gllc .gllc-pdia{max-width:720px;margin:0 auto 12px}
 /* minimum box height so an empty trailer on paper keeps its shape; raise or lower 80px to taste */
-#gllc .gllc-print .gllc-pdia .gllc-cell{min-height:80px}    
+#gllc .gllc-print .gllc-pdia .gllc-cell{min-height:80px}
 #gllc .gllc-ptabs{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
 #gllc .gllc-ptabs h2{font-size:15px;margin:0 0 4px}
 #gllc .gllc-ptabs table{width:100%;border-collapse:collapse;font-size:13px}
@@ -1303,7 +1312,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add Lot</button>' : '') +
         '<button type="button" class="gllc-btn gllc-ghost" data-clear>Clear</button>' +
         '<button type="button" class="gllc-btn gllc-ghost" data-open-share>Share</button>' +
-        (S.manual ? '<button type="button" class="gllc-btn" data-reset-split>Reset split</button>' : '') + '</div>' +
+        (S.manual ? '<button type="button" class="gllc-btn" data-reset-split>Reset map</button>' : '') + '</div>' +
       '</div>' +
       '<div class="gllc-card gllc-map" id="gllc-map"></div>' +
       '<div class="gllc-print" id="gllc-print"></div>';
@@ -1321,11 +1330,11 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var off = isOff(id), byId = {}; list.forEach(function (s) { byId[s.id] = s; });
     // shared compartment: one equal band per lot, split at 45 degrees (bottom left to top right), in lot-number order
     var cols = parts.filter(function (q) { return byId[q.lsId] && (Number(q.head) > 0 || parts.length > 1); }).sort(function (a, b) { return Number(String(a.lsId).replace(/^calc/, '')) - Number(String(b.lsId).replace(/^calc/, '')); }).map(function (q) { return byId[q.lsId].color; });
-    var ALPHA = '60'; // shading strength, hex: 1f is light (12%), 40 is 25%, 66 is 40%
+    var ALPHA = interactive ? '60' : '00'; // screen shading strength (hex); the printout has none, to save ink
     var split = function (a) { return 'linear-gradient(to bottom right,' + cols.map(function (k, i) { return k + a + ' ' + (i * 100 / cols.length) + '% ' + ((i + 1) * 100 / cols.length) + '%'; }).join(',') + ')'; };
     var look = cols.length > 1
       ? 'border-color:transparent;background:' + split(ALPHA) + ' border-box padding-box,linear-gradient(#fff,#fff) border-box padding-box,' + split('') + ' border-box border-box'
-      : cols.length ? 'border-color:' + cols[0] + ';background:' + cols[0] + ALPHA : '';
+      : cols.length ? 'border-color:' + cols[0] + ';background:' + (interactive ? cols[0] + ALPHA : '#fff') : '';
     var style = look ? ' style="' + look + ';-webkit-print-color-adjust:exact;print-color-adjust:exact"' : '';
     var inner = '';
     if (interactive) {
@@ -1359,6 +1368,19 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     if (!pigs() && c.head > 0 && c.lbs > 0) pct = pctOf(id, parts, byId);
     var over = pct != null && pct > 100;
     var wt = c.head && !pigs() ? '<div class="gllc-wt">≈' + fmt(c.lbs) + ' lb' + (pct != null ? ' <span class="gllc-pct' + (over ? ' is-over' : '') + '">' + pct + '%</span>' : '') + '</div>' : (pigs() && c.limit != null && interactive ? '' : '');
+    if (!interactive && !off) { // printout order: head, weight, lot (so the head count and lot number sit apart)
+      var held = parts.filter(function (q) { return Number(q.head) > 0; }).sort(function (a, b) { return Number(String(a.lsId).replace(/^calc/, '')) - Number(String(b.lsId).replace(/^calc/, '')); });
+      var shared = held.length > 1;
+      if (held.length) {
+        inner = held.map(function (q) {
+          var e = byId[q.lsId], m = e && !pigs() ? P.livestockMath(e) : null;
+          var own = shared ? (m && m.avgLbs ? '<div class="gllc-wt">≈' + fmt(Math.round(Number(q.head) * m.avgLbs)) + ' lb</div>' : '') : wt; // one lot: the box total
+          var tag = list.length > 1 && e ? '<div class="gllc-lotno">' + esc(lotName(e._i)) + '</div>' : '';
+          return '<div class="gllc-pline">' + (list.length > 1 && e ? '<i style="background:' + e.color + '"></i>' : '') + '<b>' + q.head + '</b> head' + own + tag + '</div>';
+        }).join('');
+        if (!shared) wt = ''; // already shown between head and lot
+      }
+    }
     return { html: '<div class="gllc-cell' + (extra ? ' ' + extra : '') + (bales > 0 ? ' has-bale' : '') + (off ? ' is-off' : '') + (c.over || c.unused ? ' is-over' : '') + (over ? ' is-dens-over' : '') + '" data-sec="' + id + '"' + style + '><div class="gllc-name">' + esc(P.secName(id)) + '</div>' + inner + wt + (bales > 0 ? baleHtml(bales) : '') + '</div>', over: over };
   }
   function feetOf(id) {
@@ -1534,9 +1556,9 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var n = root.querySelector('#gllc-map [data-sec-head="' + id + '"][data-part="' + part + '"]');
     if (n) { try { n.focus({ preventScroll: true }); if (start != null) n.setSelectionRange(start, start); } catch (e) { } }
   }
-  function manualNote() { // show the subtle Reset split link without redrawing the box being typed in
+  function manualNote() { // show the subtle Reset map button without redrawing the box being typed in
     if (!S.manual || root.querySelector('[data-reset-split]')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'gllc-btn'; b.setAttribute('data-reset-split', ''); b.textContent = 'Reset split';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'gllc-btn'; b.setAttribute('data-reset-split', ''); b.textContent = 'Reset map';
     var bar = root.querySelector('.gllc-btns'); if (bar) bar.appendChild(b);
   }
   root.addEventListener('click', function (e) {
