@@ -77,6 +77,10 @@ body{padding:6px 2px}
 #gllc .gllc-cell{min-width:0;border:2px solid #b9c2c8;border-radius:10px;background:#fff;padding:4px;display:flex;flex-direction:column;gap:4px}
 #gllc .gllc-cell.is-off{opacity:.7;background:repeating-linear-gradient(135deg,#fff 0 8px,#f1f1ee 8px 16px)}
 #gllc .gllc-cell.is-over,#gllc .gllc-cell.is-dens-over{box-shadow:0 0 0 3px #c62828}
+/* printout: iPhone draws the over-limit shadow lopsided in the PDF, so use a real border there */
+#gllc .gllc-print .gllc-cell.is-over,#gllc .gllc-print .gllc-cell.is-dens-over{box-shadow:none;position:relative}
+#gllc .gllc-print .gllc-cell.is-over::after,#gllc .gllc-print .gllc-cell.is-dens-over::after{content:"";position:absolute;inset:-5px;border:3px solid #c62828;border-radius:13px;pointer-events:none}
+#gllc .gllc-ink .gllc-print .gllc-cell.is-over::after,#gllc .gllc-ink .gllc-print .gllc-cell.is-dens-over::after,#gllc .gllc-ink .gllc-pdia .gllc-cell.is-over::after,#gllc .gllc-ink .gllc-pdia .gllc-cell.is-dens-over::after{inset:-9px}
 #gllc .gllc-name{font-size:min(.75rem,2.7cqw);font-weight:800;text-transform:uppercase;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gllc .gllc-cell input[type=number]{min-height:38px;text-align:left}
 #gllc .gllc-part{display:flex;flex-direction:column;gap:3px;padding-left:3px}
@@ -411,7 +415,7 @@ function potCheck(list, pot) {
       var unused = (pot.off[id]) && head > 0;
       sec[id] = { lbs: Math.round(lbs), head: head, limit: null, over: false, unknown: unknown, off: !!pot.off[id], unused: unused };
       if (unused) warns.push(secName(id) + ' is marked ' + (id === 'nt' && !pot.noseDeck ? 'not used (nose deck off)' : 'Do not use') + ' but has ' + head + ' head in it.');
-      if (unknown) warns.push(secName(id) + ': enter the weight and # of head on its livestock entry to check the floor space.');
+      if (unknown) warns.push(secName(id) + ': enter the weight and head count on its livestock entry to check the floor space.');
     });
 
     var noseLbs = sec.nt.lbs + sec.nb.lbs; // nose top + nose bottom
@@ -453,7 +457,7 @@ function pigCounts(total, R) {
   }
 function pigAutofill(list, pot, opts) {
     var lots = (list || []).filter(function (s) { return isLivestock(s) && s.id && Number(s.head) > 0; });
-    if (!lots.length) return { error: 'Add a livestock entry with its # of head first.' };
+    if (!lots.length) return { error: 'Add a livestock entry with its head count first.' };
     var total = lots.reduce(function (t, s) { return t + Math.round(Number(s.head)); }, 0), pc = pigCounts(total);
     var out = { species: 'pigs', noseDeck: pot.noseDeck !== false, off: {}, sec: {} }, k = 0, rem = Math.round(Number(lots[0].head)), carry = 0;
     PIG_IDS.forEach(function (id) {
@@ -882,9 +886,9 @@ res.pot.mixPairs = cleanMixPairs(opts.mixPairs || pot.mixPairs);
   }
 function potAutofillRules(list, pot, opts, mode) {
     var lots = (list || []).filter(function (s) { return isLivestock(s) && s.id && Number(s.head) > 0; });
-    if (!lots.length) return { error: 'Add a livestock entry with its # of head first.' };
+    if (!lots.length) return { error: 'Add a livestock entry with its head count first.' };
     var missing = lots.filter(function (s) { return !livestockMath(s).avgLbs; });
-    if (missing.length) return { error: 'Enter the weight and # of head on every livestock entry first (the floor space goes by weight a head).' };
+    if (missing.length) return { error: 'Enter the weight and head count on every livestock entry first (the floor space goes by weight a head).' };
     var A = LOAD_RULES.auto || DEFAULT_LOAD_RULES.auto, notes = [];
     var left = lots.map(function (s, i) {
       return { s, n: Number(s.head), avg: livestockMath(s).avgLbs, i };
@@ -3426,7 +3430,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       return '<div class="gllc-lot" data-lot="' + i + '" style="border-left-color:' + COLORS[i % COLORS.length] + '">' +
         '<div class="gllc-lot-head"><b>Lot</b><input type="text" data-k="name" maxlength="15" aria-label="Lot number" style="width:7em;min-height:32px;padding:4px 8px;font:inherit;font-size:16px;font-weight:700;border:1px solid #9aa5ad;border-radius:9px" value="' + esc(l.name || (i + 1)) + '">' +
         (S.lots.length > 1 ? '<button type="button" class="gllc-btn gllc-ghost gllc-small" data-rm="' + i + '">Remove</button>' : '') + '</div>' +
-        '<label class="gllc-field"><span># of head</span><input type="number" inputmode="numeric" min="0" max="999" step="1" data-k="head" value="' + esc(l.head) + '"></label>' +
+        '<label class="gllc-field"><span>Head</span><input type="number" inputmode="numeric" min="0" max="999" step="1" data-k="head" value="' + esc(l.head) + '"></label>' +
         (pig ? '' : '<label class="gllc-field"><span>Avg lbs</span><input type="number" inputmode="numeric" min="0" step="1" data-k="per" value="' + esc(l.per) + '"></label>' +
           '<label class="gllc-field"><span>Total lbs</span><input type="number" inputmode="numeric" min="0" step="1" data-k="total" value="' + esc(l.total) + '"></label>') +
         mix + '</div>';
@@ -3484,7 +3488,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
           var e = byId[q.lsId]; if (!e) return;
           inner += '<div class="gllc-part" style="border-left:5px solid ' + e.color + '"><select data-sec-lot="' + id + '" data-part="' + j + '" aria-label="' + esc(P.secName(id)) + ': lot"' + (off ? ' disabled' : '') + '>' +
             list.map(function (s) { return '<option value="' + s.id + '"' + (s.id === q.lsId ? ' selected' : '') + '>' + esc(lotName(s._i)) + '</option>'; }).join('') + '</select>' +
-            '<input type="number" data-sec-head="' + id + '" data-part="' + j + '" min="0" max="999" step="1" inputmode="numeric" placeholder="head" aria-label="' + esc(P.secName(id)) + ': # of head" value="' + esc(q.head != null ? q.head : '') + '"' + (off ? ' disabled' : '') + '></div>';
+            '<input type="number" data-sec-head="' + id + '" data-part="' + j + '" min="0" max="999" step="1" inputmode="numeric" placeholder="head" aria-label="' + esc(P.secName(id)) + ': head" value="' + esc(q.head != null ? q.head : '') + '"' + (off ? ' disabled' : '') + '></div>';
         });
         if (!off && parts.length < list.length) {
           var used = {}; parts.forEach(function (q) { used[q.lsId] = 1; });
@@ -3494,7 +3498,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
         }
       } else {
         var q0 = parts[0];
-        inner += '<input type="number" class="gllc-head" data-sec-head="' + id + '" data-part="0" min="0" max="999" step="1" inputmode="numeric" placeholder="head" aria-label="' + esc(P.secName(id)) + ': # of head" value="' + esc(q0 && q0.head != null ? q0.head : '') + '"' + (off && !(id === 'nt') ? ' disabled' : off ? ' disabled' : '') + '>';
+        inner += '<input type="number" class="gllc-head" data-sec-head="' + id + '" data-part="0" min="0" max="999" step="1" inputmode="numeric" placeholder="head" aria-label="' + esc(P.secName(id)) + ': head" value="' + esc(q0 && q0.head != null ? q0.head : '') + '"' + (off && !(id === 'nt') ? ' disabled' : off ? ' disabled' : '') + '>';
       }
       if (!pigs() && !off && (parts.length === 1 || list.length === 1)) {
         var hl = byId[parts.length ? parts[0].lsId : list[0].id], hm = hl && P.livestockMath(hl);
@@ -3611,7 +3615,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     }
     return pct != null && pct < (placed ? FILL_REST_UNDER : FILL_WHOLE_UNDER) ? rest : null;
   }
-  // Tab / Shift+Tab in a lot box cycles only the lot boxes: lot number, # of head, per head, total, next lot, back to the first.
+  // Tab / Shift+Tab in a lot box cycles only the lot boxes: lot number, head, per head, total, next lot, back to the first.
   // Esc leaves the cycle (to the buttons under the lots), so the rest of the page can still be reached from the keyboard.
   var LOT_BOXES = '[data-lot] input[data-k]';
   root.addEventListener('keydown', function (e) {
@@ -4028,7 +4032,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + ' · <span class="gllc-nowrap">' + esc(when) + '</span></p></div>' + qrHtml() + '</div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
-      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th class="n"># of head</th>' + (pg ? '' : '<th class="n gllc-nowrap">Weight per<br>head (lb)</th><th class="n gllc-nowrap">Walk-on<br>weight (lb)</th>' + (S.shrink ? '<th class="n gllc-nowrap">Shrunk ' + S.shrinkPct + '%<br>weight (lb)</th>' : '')) + '</tr></thead><tbody>' + lots + '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + fmt(lotHead) + '</b></td>' + (pg ? '' : '<td></td><td class="n"><b>' + (lotLbs == null ? '' : fmt(lotLbs)) + '</b></td>' + (S.shrink ? '<td class="n"><b>' + (lotShrunk == null ? '' : fmt(lotShrunk)) + '</b></td>' : '')) + '</tr></tfoot></table></div>' : '') +
+      (lots ? '<div><h2>Lots</h2><table><thead><tr><th>Lot</th><th class="n">Head</th>' + (pg ? '' : '<th class="n gllc-nowrap">Weight per<br>head (lb)</th><th class="n gllc-nowrap">Walk-on<br>weight (lb)</th>' + (S.shrink ? '<th class="n gllc-nowrap">Shrunk ' + S.shrinkPct + '%<br>weight (lb)</th>' : '')) + '</tr></thead><tbody>' + lots + '</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>' + fmt(lotHead) + '</b></td>' + (pg ? '' : '<td></td><td class="n"><b>' + (lotLbs == null ? '' : fmt(lotLbs)) + '</b></td>' + (S.shrink ? '<td class="n"><b>' + (lotShrunk == null ? '' : fmt(lotShrunk)) + '</b></td>' : '')) + '</tr></tfoot></table></div>' : '') +
       '<div><h2>Head per compartment</h2>' + (rows ? '<table><thead><tr><th>Compartment</th><th>Lots</th><th class="n">Head</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td><b>Total</b></td><td></td><td class="n"><b>' + total + '</b></td></tr></tfoot></table>' : '<p>No head on the chart.</p>') + '</div></div>' +
       '<div class="gllc-sign"><div><span>Driver / Shipper signature</span><i></i></div><div class="gllc-sign-date"><span>Date</span><i></i></div></div>' +
       '<p class="gllc-pfoot">Autofill is suggestion only. Your trailer may differ. Don\'t be dumb.</p>';
