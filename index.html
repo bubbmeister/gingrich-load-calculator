@@ -3190,7 +3190,12 @@ var qrcode = function() {
   var FEET_ADJUST = { nt: 0.95, nb: 0.95, bt: 0.97, bb: 1.05 };
   function adjustedFeet(real) { var o = {}; Object.keys(real).forEach(function (id) { o[id] = real[id] * (FEET_ADJUST[id] || 1); }); return o; }
   var FEET = { standard: adjustedFeet(REAL_FEET.standard), long: adjustedFeet(REAL_FEET.long) };
-  P.setDensityData({ trailers: [Object.assign({ name: 'Standard' }, FEET.standard), Object.assign({ name: 'Long' }, FEET.long)], cattle: SEED_CATTLE });
+  var DOG_HALF = { standard: 2 / 3, long: 3 / 4 }; // 1/2 Dog: share of the doghouse floor that is left
+  function setFloor(halfDog) {
+    ['standard', 'long'].forEach(function (t) { FEET[t].bt = adjustedFeet(REAL_FEET[t]).bt * (halfDog ? DOG_HALF[t] : 1); });
+    P.setDensityData({ trailers: [Object.assign({ name: 'Standard' }, FEET.standard), Object.assign({ name: 'Long' }, FEET.long)], cattle: SEED_CATTLE });
+  }
+  setFloor(false);
 
   // Read-only snapshot of the Hub's saved real load charts (loadcharts/list, Dec 22 2026) and Load chart rules (settings/load-chart-rules).
   // Used only to steer the Balanced fill, exactly as the Hub Load chart does. Nothing is shown, saved or stored.
@@ -3207,7 +3212,7 @@ var qrcode = function() {
   function fmt(n) { return Number(n).toLocaleString('en-CA'); }
   function newLot(type) { return { head: '', per: '', total: '', last: 'per', type: type || 'Cattle' }; }
   var S;
-  function reset() { S = { type: 'standard', useGates: false, topGate: false, bottomGate: false, shrink: false, shrinkPct: 4, straw:0, goal: 90, lots: [newLot()], mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
+  function reset() { S = { type: 'standard', useGates: false, topGate: false, bottomGate: false, shrink: false, shrinkPct: 4, straw:0, goal: 90, lots: [newLot()], halfDog: false, mixPairs: [], userOff: {}, pot: null, auto: true, manual: false, unplaced: 0 }; }
   reset();
  function lotName(i) { var l = S.lots[i], n = l && l.name ? String(l.name).trim() : ''; return 'Lot ' + (n || (i + 1)); }
   function setLotName(row, t) {
@@ -3426,6 +3431,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     }).join('');
   }
   function draw() {
+    setFloor(S.halfDog && !pigs());
     var pg = pigs();
     root.innerHTML = '<div class="gllc-card gllc-screen">' +
       '<div class="gllc-title"><h2 class="gllc-h">Load calculator</h2><select data-opt="species" aria-label="Type of livestock"><option' + (pg ? '' : ' selected') + '>Cattle</option><option' + (pg ? ' selected' : '') + '>Pigs</option></select>' +
@@ -3433,6 +3439,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       '<div class="gllc-opts" role="group" aria-label="Trailer options">' +
         '<label><input type="checkbox" data-opt="standard"' + (S.type === 'standard' ? ' checked' : '') + '> 16\' TRI</label>' +
         '<label><input type="checkbox" data-opt="long"' + (S.type === 'long' ? ' checked' : '') + '> 19\' TRI/QUAD</label>' +
+        (pigs() ? '' : '<label><input type="checkbox" data-opt="halfdog"' + (S.halfDog ? ' checked' : '') + '> 1/2 Dog</label>') +
         (pg ? '' : '<label><input type="checkbox" data-opt="topgate"' + (S.topGate ? ' checked' : '') + '> Split Top</label>' +
         '<label><input type="checkbox" data-opt="bottomgate"' + (S.bottomGate ? ' checked' : '') + '> Split Belly</label>' +
         '<span class="gllc-from"><select data-opt="shrink" aria-label="Weight type"><option value="mart"' + (S.shrink ? '' : ' selected') + '>Auction Mart</option><option value="feedlot"' + (S.shrink ? ' selected' : '') + '>Feedlot</option></select>' +
@@ -3630,6 +3637,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       if (o === 'species') { S.lots.forEach(function (l) { l.type = t.value === 'Pigs' ? 'Pigs' : 'Cattle'; }); S.pot = null; } // one type for the whole load
       else if (o === 'standard') S.type = 'standard';
       else if (o === 'long') S.type = 'long';
+      else if (o === 'halfdog') { S.halfDog = t.checked; setFloor(S.halfDog); if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
       else if (o === 'topgate' || o === 'bottomgate') { S[o === 'topgate' ? 'topGate' : 'bottomGate'] = t.checked; S.useGates = S.topGate || S.bottomGate; }
       else if (o === 'shrink') { S.shrink = t.value === 'feedlot'; if (S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
       else if (o === 'shrinkpct') { S.shrinkPct = clampShrink(t.value); if (S.shrink && S.lots.length === 1 && S.lots[0].head && S.lots[0].head === S.lots[0].autohead) applyGoalHead(); }
@@ -3923,7 +3931,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     } catch (e) { return ''; }
   }
   function loadCode() {
-    var d = { v: 1, t: S.type, tg: S.topGate, bg: S.bottomGate, sh: S.shrink, sp: S.shrinkPct, st: S.straw, g: S.goal,
+    var d = { v: 1, t: S.type, tg: S.topGate, bg: S.bottomGate, sh: S.shrink, sp: S.shrinkPct, st: S.straw, g: S.goal, hd: S.halfDog,
       l: S.lots.map(function (l) { return [l.head, l.per, l.total, l.last, l.type, l.name || '']; }), m: S.mixPairs, o: Object.keys(S.userOff), s: (S.pot && S.pot.sec) || {} };
     return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
@@ -3937,7 +3945,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       var num = function (v) { return v !== '' && v != null && isFinite(Number(v)) && Number(v) >= 0 ? String(Number(v)) : ''; };
       reset();
       S.type = d.t === 'long' ? 'long' : 'standard';
-      S.topGate = !!d.tg; S.bottomGate = !!d.bg; S.useGates = S.topGate || S.bottomGate;
+      S.halfDog = !!d.hd; setFloor(S.halfDog); S.topGate = !!d.tg; S.bottomGate = !!d.bg; S.useGates = S.topGate || S.bottomGate;
       S.shrink = !!d.sh; S.shrinkPct = clampShrink(d.sp); S.straw = clampStraw(d.st); S.goal = clampGoal(d.g);
       S.lots = d.l.map(function (a) { return { head: num(a[0]), per: num(a[1]), total: num(a[2]), last: a[3] === 'total' ? 'total' : 'per', type: a[4] === 'Pigs' ? 'Pigs' : 'Cattle', name: String(a[5] || '').slice(0, 15) }; });
       var lotId = /^calc[1-8]$/, ids = PIG_IDS.concat(['nt', 'nb', 'mt', 'mtf', 'mtr', 'mb', 'mbf', 'mbr', 'bt', 'bb']);
@@ -3990,7 +3998,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       var who = parts.map(function (q) { return lotName(Number(String(q.lsId).replace(/^calc/, '')) - 1); }).join(', ');
       return '<tr><td>' + esc(printName(id)) + '</td><td>' + (off && !n ? 'Do not use' : esc(who)) + '</td><td class="n">' + parts.map(function (q) { return Number(q.head); }).join('+') + '</td></tr>'; // mixed lots: 3+2
     }).join('');
-    var opts = [typeLabel()].concat(pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and belly split' : S.topGate ? 'Top split' : S.bottomGate ? 'Belly split' : 'No splits', S.shrink ? 'Feedlot, ' + S.shrinkPct + '% shrink' : 'Auction Mart, no shrink']).join(' · ');
+    var opts = [typeLabel()].concat(S.halfDog && !pg ? ['1/2 Dog'] : [], pg ? [] : [S.pot.noseDeck === false ? 'Nose deck not used' : 'Nose deck used', S.topGate && S.bottomGate ? 'Top and belly split' : S.topGate ? 'Top split' : S.bottomGate ? 'Belly split' : 'No splits', S.shrink ? 'Feedlot, ' + S.shrinkPct + '% shrink' : 'Auction Mart, no shrink']).join(' · ');
     return '<div class="gllc-ph">' + (logo ? '<img src="' + logo + '" alt="Gingrich Livestock Inc.">' : '') + '<div><h1>' + (pg ? 'Pig chart' : 'Load chart') + '</h1><p>' + esc(opts) + ' · <span class="gllc-nowrap">' + esc(when) + '</span></p></div>' + qrHtml() + '</div>' +
       '<div class="gllc-pdia"><div class="gllc-wmwrap">' + d.body + (logo ? '<div class="gllc-wm" aria-hidden="true"><img src="' + logo + '" alt="" draggable="false"></div>' : '') + '</div></div>' +
       '<div class="gllc-ptabs">' +
