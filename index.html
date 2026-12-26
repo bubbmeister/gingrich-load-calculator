@@ -1434,8 +1434,8 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   }
   function applyCell(id) { if (!S.pot) S.pot = basePot(); if (!S.pot.sec) S.pot.sec = {}; var ps = readCell(id); if (ps.length) S.pot.sec[id] = ps; else delete S.pot.sec[id]; setManual(); }
   // Picking a lot in a pen fills in its head when they fit. Percent is the whole pen, with any other lots already in it.
-  var FILL_WHOLE_UNDER = 100; // none of the lot is on the map yet: add it all if the pen stays under this %
-  var FILL_REST_UNDER = 110;  // some of the lot is already on the map: add what is left if the pen stays under this %
+  var FILL_WHOLE_UNDER = 110; // none of the lot is on the map yet: add it all if the pen stays under this %
+  var FILL_REST_UNDER = 115;  // some of the lot is already on the map: add what is left if the pen stays under this %
   function headToAdd(id, lsId) {
     var list = lotList(), byId = {}, placed = 0, sec = (S.pot && S.pot.sec) || {}; list.forEach(function (s) { byId[s.id] = s; });
     secIds().forEach(function (k) { (sec[k] || []).forEach(function (q) { if (q && q.lsId === lsId) placed += Number(q.head) || 0; }); });
