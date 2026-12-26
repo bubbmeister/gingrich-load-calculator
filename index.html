@@ -3463,7 +3463,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
  }
   function isOff(id) { var pot = S.pot || {}; if (pigs()) return false; if (id === 'nt' && pot.noseDeck === false) return true; return !!(pot.off && pot.off[id]); }
   var INK = false; // true only while building the page for the Print button
-  function boxName(id) { return id === 'bt' && S.halfDog && !pigs() ? (S.type === 'long' ? '3/4 ' : '1/2 ') + 'Doghouse' : P.secName(id); } // label on the diagram
+  function boxName(id) { return id === 'bt' && S.halfDog && !pigs() ? '1/2 Doghouse' : P.secName(id); } // label on the diagram
   function cellHtml(id, extra, list, chk, interactive, bales) {
     var pot = S.pot, parts = (pot.sec[id] || []).filter(function (q) { return q && q.lsId; }), c = chk.sec[id] || { head: 0, lbs: 0 };
     var off = isOff(id), byId = {}; list.forEach(function (s) { byId[s.id] = s; });
