@@ -30,7 +30,8 @@ body{padding:6px 2px}
 #gllc .gllc-cell.has-bale{position:relative;padding-bottom:17px}
 #gllc .gllc-from{display:inline-flex;align-items:center;gap:10px}
 #gllc .gllc-from select{width:auto;font-weight:700}
-#gllc .gllc-from input[type=number]{width:64px}
+#gllc .gllc-from input[type=number]{width:36px;padding-left:4px;padding-right:4px;text-align:center;-moz-appearance:textfield}
+#gllc .gllc-from input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #gllc .gllc-lots{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 #gllc .gllc-lot{display:grid;grid-template-columns:minmax(0,2.7rem) minmax(0,4rem) minmax(0,3.8rem);gap:6px 8px;align-items:end;padding:7px 10px 10px;border-radius:10px;background:var(--page);border:1px solid var(--line);border-left:6px solid #2e7d32}
 /* box widths: head fits 999, avg fits 9999.9, total fits 99999 */
@@ -3257,7 +3258,7 @@ var qrcode = function() {
     if (Number(lot.per) > 0) lot.total = String(Math.round(n * Number(lot.per)));
     return true;
   }
-  function clampShrink(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 4; return Math.max(0, Math.min(20, Math.round(n * 10) / 10)); }
+  function clampShrink(v) { var n = Number(v); if (v === '' || !isFinite(n)) return 4; return Math.max(0, Math.min(20, Math.round(n))); }
 function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps keepPart()
   // ---------- straw ----------
   // Bales per section for a 36-37 bale load. 36 gives 3+3+10+9+5+6 on the 16' and 3+3+10+8+5+7 on the 19'; the .5 sends
@@ -3444,7 +3445,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
         (pg ? '' : '<label><input type="checkbox" data-opt="topgate"' + (S.topGate ? ' checked' : '') + '> Split Top</label>' +
         '<label><input type="checkbox" data-opt="bottomgate"' + (S.bottomGate ? ' checked' : '') + '> Split Belly</label>' +
         '<span class="gllc-from"><select data-opt="shrink" aria-label="Weight type"><option value="mart"' + (S.shrink ? '' : ' selected') + '>Auction</option><option value="feedlot"' + (S.shrink ? ' selected' : '') + '>Feedlot</option></select>' +
-          (S.shrink ? '<label><input type="number" inputmode="decimal" data-opt="shrinkpct" min="0" max="20" step="0.1" value="' + S.shrinkPct + '"> % shrink</label>' : '') + '</span>') +
+          (S.shrink ? '<label><input type="number" inputmode="numeric" data-opt="shrinkpct" min="0" max="20" step="1" value="' + S.shrinkPct + '"> % shrink</label>' : '') + '</span>') +
       '</div>' +
       '<div class="gllc-lots">' + lotHtml() + '</div>' +
       '<div class="gllc-btns">' + (S.lots.length < MAX_LOTS ? '<button type="button" class="gllc-btn gllc-ghost" data-add-lot>Add Lot</button>' : '') +
@@ -3623,8 +3624,12 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var boxes = root.querySelectorAll(LOT_BOXES), next = boxes[(at + (e.shiftKey ? -1 : 1) + boxes.length) % boxes.length];
     if (next) { next.focus(); next.select(); }
   });
+  root.addEventListener('keydown', function (e) { // shrink %: digits only
+    if (e.target.getAttribute('data-opt') === 'shrinkpct' && e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+  });
   root.addEventListener('input', function (e) {
     var t = e.target, lot = t.closest('[data-lot]');
+    if (t.getAttribute('data-opt') === 'shrinkpct' && t.value.length > 2) t.value = t.value.slice(0, 2);
     var warn = root.querySelector('.gllc-sharewarn'); if (warn) warn.remove();
     if (lot && t.getAttribute('data-k') === 'name') { setLotName(lot, t); return; }
     if (lot && t.getAttribute('data-k')) { lotEdit(lot, t); autoAgain(); drawMap(); return; }
