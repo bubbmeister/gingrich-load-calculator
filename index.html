@@ -3966,7 +3966,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       var u = new URL(page);
       if (window.parent === window) u.hash = 'load=' + loadCode(); else u.searchParams.set('load', loadCode());
       var q = window.qrcode(0, 'L'); q.addData(u.href); q.make();
-      return '<div class="gllc-qr">' + q.createSvgTag({ cellSize: 3, margin: 12, scalable: true }) + '<span>Scan to open this load</span></div>';
+      return '<div class="gllc-qr">' + q.createSvgTag({ cellSize: 3, margin: 12, scalable: true }) + '</div>';
     } catch (e) { return ''; } // too much to fit in one code: print without it
   }
 
