@@ -3614,6 +3614,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   });
   root.addEventListener('input', function (e) {
     var t = e.target, lot = t.closest('[data-lot]');
+    var warn = root.querySelector('.gllc-sharewarn'); if (warn) warn.remove();
     if (lot && t.getAttribute('data-k') === 'name') { setLotName(lot, t); return; }
     if (lot && t.getAttribute('data-k')) { lotEdit(lot, t); autoAgain(); drawMap(); return; }
     if (t.getAttribute('data-opt') === 'straw') { if (t.value !== '') { S.straw = clampStraw(t.value); drawMap(); } return; }
@@ -3690,13 +3691,32 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var b = document.createElement('button'); b.type = 'button'; b.className = 'gllc-btn'; b.setAttribute('data-reset-split', ''); b.textContent = 'Reset map';
     var bar = root.querySelector('.gllc-btns'); if (bar) bar.appendChild(b);
   }
+  function mapMismatch() { // lots whose head on the map differs from the head entered
+    var sec = (S.pot && S.pot.sec) || {};
+    return lotList().map(function (s) {
+      var want = Number(s.head) || 0, got = 0;
+      Object.keys(sec).forEach(function (k) { (sec[k] || []).forEach(function (q) { if (q && q.lsId === s.id) got += Number(q.head) || 0; }); });
+      return want === got ? '' : lotName(s._i) + ': ' + got + ' on the map, ' + want + ' entered';
+    }).filter(Boolean);
+  }
+  function shareWarn(lines) { // sits under the buttons (not a popup window) so it also shows inside the Carrd frame
+    var old = root.querySelector('.gllc-sharewarn'); if (old) old.remove();
+    var d = document.createElement('div'); d.className = 'gllc-warn gllc-sharewarn'; d.setAttribute('role', 'alert');
+    d.innerHTML = '<div>Head counts don\'t match the map.<br>' + lines.map(esc).join('<br>') + '</div>' +
+      '<div class="gllc-btns" style="margin-top:8px"><button type="button" class="gllc-btn" data-warn-back>Return</button>' +
+      '<button type="button" class="gllc-btn" data-warn-share>Share anyway</button></div>';
+    root.querySelector('.gllc-btns').insertAdjacentElement('afterend', d);
+    d.querySelector('button').focus();
+  }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-add-lot')) { S.lots.push(newLot(pigs() ? 'Pigs' : 'Cattle')); autoAgain(); draw(); return; }
     if (b.hasAttribute('data-rm')) { var ri = +b.getAttribute('data-rm'); renumberPot(ri); S.lots.splice(ri, 1); S.mixPairs = []; if (S.pot) S.pot.mixPairs = []; autoAgain(); draw(); return; }
     if (b.hasAttribute('data-clear')) { reset(); draw(); return; }
     if (b.hasAttribute('data-reset-split')) { if (isMulti()) S.pot = basePot(); S.auto = true; S.manual = false; draw(); return; } // multi-lot: empty chart, no autofill
-    if (b.hasAttribute('data-open-share')) { drawPreview(); return; }
+    if (b.hasAttribute('data-open-share')) { var off = mapMismatch(); if (off.length) shareWarn(off); else drawPreview(); return; }
+    if (b.hasAttribute('data-warn-back')) { var w = root.querySelector('.gllc-sharewarn'); if (w) w.remove(); return; }
+    if (b.hasAttribute('data-warn-share')) { drawPreview(); return; }
     if (b.hasAttribute('data-pv-back')) { closePreview(); draw(); afterSwitch(); return; }
     if (b.hasAttribute('data-pv-share')) { track('share-pdf'); sharePv(); return; }
     if (b.hasAttribute('data-pv-save')) { track('save-jpg'); saveJpg(); return; }
