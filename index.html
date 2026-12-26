@@ -3741,7 +3741,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     if (b.hasAttribute('data-pv-back')) { closePreview(); draw(); afterSwitch(); return; }
     if (b.hasAttribute('data-pv-share')) { track('share-pdf'); sharePv(); return; }
     if (b.hasAttribute('data-pv-save')) { track('save-jpg'); saveJpg(); return; }
-    if (b.hasAttribute('data-pv-print')) { track('print'); printIt(true); return; }
+    if (b.hasAttribute('data-pv-print')) { track('print'); if (isIOS()) printPdf(); else printIt(true); return; }
   });
 
   // ---------- preview with Save / Share / Print ----------
@@ -3777,6 +3777,25 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
       try { pv.file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { pv.file = null; }
       return blob;
     }, function () { return null; });
+    if (isIOS()) { // build the ink-saving PDF now, so Print can open the iPhone menu straight from the tap
+      var ink = { frame: null, get dead() { return pv.dead; } };
+      pv.inkPromise = makePdf(ink, true).then(function (blob) { pv.inkBlob = blob; return blob; }, function () { return null; });
+    }
+  }
+  // iPhone ignores print() on a frame and prints the whole page around it (all of Carrd), so hand it the one-page PDF instead
+  function printPdf() {
+    var pv = PV; if (!pv) return;
+    var name = pv.name;
+    var go = function (blob) {
+      if (pv.dead) return;
+      if (!blob) { printIt(true); return; }
+      var file = null;
+      try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { }
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') downloadBlob(blob, name); });
+      } else downloadBlob(blob, name);
+    };
+    if (pv.inkBlob) go(pv.inkBlob); else pv.inkPromise.then(go);
   }
   function closePreview() {
     document.documentElement.classList.remove('gllc-pv-on');
@@ -3803,7 +3822,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
   window.addEventListener('orientationchange', function () { refitSoon(); setTimeout(refit, 350); });
 
   // ---------- PDF for Share (client-side: print doc -> SVG foreignObject -> canvas -> JPEG -> one-page Letter PDF) ----------
-  function makePdf(pv) {
+  function makePdf(pv, ink) {
     return new Promise(function (resolve, reject) {
       try {
         var W = 816, Hmin = 1056;
@@ -3852,7 +3871,7 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
             }, fail);
           } catch (e) { fail(); }
         };
-        f.srcdoc = printDoc(printHtml(), 'body{padding:12mm!important}');
+        f.srcdoc = printDoc(sheetHtml(ink), 'body{padding:12mm!important}');
         document.body.appendChild(f);
       } catch (e) { reject(e); }
     });
@@ -4013,11 +4032,14 @@ function keepPart() { return (100 - S.shrinkPct) / 100; } // 4% shrink keeps kee
     var css = document.getElementById('gllc-css');
     return '<!doctype html><html><head><meta charset="utf-8"><title>Load chart</title><style>' + (css ? css.textContent : '') + '</style><style>body{margin:0;background:#fff}#gllc{max-width:none;padding:0}.gllc-print{display:block!important}@page{size:letter portrait;margin:12mm}' + (extraCss || '') + '</style></head><body><div id="gllc"><div class="gllc-print">' + html + '</div></div></body></html>';
   }
-  function printIt(ink) { // ink: the ink-saving version
+  function sheetHtml(ink) { // ink: the ink-saving version
     var html;
     INK = !!ink;
     try { html = printHtml(); } finally { INK = false; }
-    if (ink) html = '<div class="gllc-ink">' + html + '</div>';
+    return ink ? '<div class="gllc-ink">' + html + '</div>' : html;
+  }
+  function printIt(ink) {
+    var html = sheetHtml(ink);
     var f = document.createElement('iframe');
     f.setAttribute('aria-hidden', 'false'); f.title = 'Print';
     f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
