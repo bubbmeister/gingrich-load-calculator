@@ -65,9 +65,9 @@ body{padding:6px 2px}
 #gllc .gllc-map{border-top:0;border-radius:0 0 14px 14px}
 /* trailer diagram */
 #gllc .gllc-pot{position:relative;margin:4px 0 0;container-type:inline-size}
-#gllc .gllc-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;padding-bottom:max(26px,7cqw)}
+#gllc .gllc-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;align-items:stretch;padding-bottom:max(26px,7cqw)}
 #gllc .gllc-body.has-gates{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
-#gllc .gllc-sec{position:relative;min-width:0;display:grid;grid-template-rows:1fr 1fr;gap:5px;padding:5px 4px;background:#e9edf0;border:3px solid #5d666c}
+#gllc .gllc-sec{position:relative;min-width:0;display:grid;grid-row:1/3;grid-template-rows:subgrid;gap:5px;padding:5px 4px;background:#e9edf0;border:3px solid #5d666c}
 #gllc .gllc-sec.nose{border-right:0;border-radius:26px 0 0 8px}
 #gllc .gllc-sec.mid{border-radius:0 0 26px 26px;border-bottom-width:5px}
 #gllc .gllc-sec.back{border-left:0;border-radius:0 8px 8px 0}
